@@ -99,7 +99,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -198,7 +197,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-import net.minecraft.world.scores.TeamColor;
 import net.minecraft.world.phys.Vec3;
 import com.castbingo.hexbingo.network.HexDiceRollPayload;
 import com.castbingo.hexbingo.network.HexSealPayload;
@@ -567,7 +565,7 @@ public final class HexEffects {
       Attributes.ENTITY_INTERACTION_RANGE,
       Attributes.SCALE
    };
-   private static final List<EntityType<? extends Mob>> FAE_TYPES = List.of(EntityTypes.WOLF, EntityTypes.CAT, EntityTypes.FOX, EntityTypes.RABBIT);
+   private static final List<EntityType<? extends Mob>> FAE_TYPES = List.of(EntityType.WOLF, EntityType.CAT, EntityType.FOX, EntityType.RABBIT);
    // 饕餮盛宴：累计进食次数 -> 体型加成
    private static final Map<UUID, Integer> FEAST_SCALE = new HashMap<>();
    private static final Holder<MobEffect>[] ALL_EFFECTS = new Holder[]{
@@ -2868,7 +2866,7 @@ public final class HexEffects {
          for (String var9 : var4) {
             CatVariant var10 = (CatVariant)var12.getValue(Identifier.fromNamespaceAndPath("minecraft", var9));
             if (var10 != null) {
-               Cat var11 = (Cat)EntityTypes.CAT.create(var1, EntitySpawnReason.MOB_SUMMONED);
+               Cat var11 = (Cat)EntityType.CAT.create(var1, EntitySpawnReason.MOB_SUMMONED);
                if (var11 != null) {
                   var11.setPos(var0.getX() + var3.nextDouble() * 6.0 - 3.0, var0.getY(), var0.getZ() + var3.nextDouble() * 6.0 - 3.0);
                   setVariant(var11, Cat.class, "DATA_VARIANT_ID", var12.wrapAsHolder(var10));
@@ -2897,7 +2895,7 @@ public final class HexEffects {
          for (String var9 : var4) {
             WolfVariant var10 = (WolfVariant)var12.getValue(Identifier.fromNamespaceAndPath("minecraft", var9));
             if (var10 != null) {
-               Wolf var11 = (Wolf)EntityTypes.WOLF.create(var1, EntitySpawnReason.MOB_SUMMONED);
+               Wolf var11 = (Wolf)EntityType.WOLF.create(var1, EntitySpawnReason.MOB_SUMMONED);
                if (var11 != null) {
                   var11.setPos(var0.getX() + var3.nextDouble() * 6.0 - 3.0, var0.getY(), var0.getZ() + var3.nextDouble() * 6.0 - 3.0);
                   setVariant(var11, Wolf.class, "DATA_VARIANT_ID", var12.wrapAsHolder(var10));
@@ -3501,7 +3499,7 @@ public final class HexEffects {
 
    private static void summonTravelFrog(ServerPlayer var0) {
       if (var0.level() instanceof ServerLevel var1) {
-         Frog var3 = (Frog)EntityTypes.FROG.create(var1, EntitySpawnReason.MOB_SUMMONED);
+         Frog var3 = (Frog)EntityType.FROG.create(var1, EntitySpawnReason.MOB_SUMMONED);
          if (var3 != null) {
             var3.setPos(var0.getX() + 1.0, var0.getY(), var0.getZ());
             var3.setCustomName(Component.literal("旅行青蛙"));
@@ -3961,7 +3959,7 @@ public final class HexEffects {
    private static void ravenMouth(ServerPlayer var0) {
       Parrot var1 = null;
       if (var0.level() instanceof ServerLevel var2) {
-         var1 = (Parrot)EntityTypes.PARROT.create(var2, EntitySpawnReason.MOB_SUMMONED);
+         var1 = (Parrot)EntityType.PARROT.create(var2, EntitySpawnReason.MOB_SUMMONED);
          if (var1 != null) {
             var1.setPos(var0.getX() + 1.0, var0.getY(), var0.getZ());
             var1.setCustomName(Component.literal("乌鸦嘴"));
@@ -4988,7 +4986,7 @@ public final class HexEffects {
             }
 
             // 蜂生成在目标玩家所在维度，否则跨维度目标永远收不到蜜蜂
-            Bee var8 = (Bee)EntityTypes.BEE.create(var3, EntitySpawnReason.MOB_SUMMONED);
+            Bee var8 = (Bee)EntityType.BEE.create(var3, EntitySpawnReason.MOB_SUMMONED);
             if (var8 != null) {
                var8.setPos(var7.getX() + var10.nextDouble() * 4.0 - 2.0, var7.getY() + 1.0, var7.getZ() + var10.nextDouble() * 4.0 - 2.0);
                var3.addFreshEntity(var8);
@@ -5303,8 +5301,8 @@ public final class HexEffects {
       if (var0.level() instanceof ServerLevel var1) {
          ThreadLocalRandom var4 = ThreadLocalRandom.current();
          TamableAnimal var3 = var4.nextBoolean()
-            ? (TamableAnimal)EntityTypes.CAT.create(var1, EntitySpawnReason.MOB_SUMMONED)
-            : (TamableAnimal)EntityTypes.WOLF.create(var1, EntitySpawnReason.MOB_SUMMONED);
+            ? (TamableAnimal)EntityType.CAT.create(var1, EntitySpawnReason.MOB_SUMMONED)
+            : (TamableAnimal)EntityType.WOLF.create(var1, EntitySpawnReason.MOB_SUMMONED);
          if (var3 != null) {
             var3.setPos(var0.getX() + var4.nextDouble() * 2.0 - 1.0, var0.getY(), var0.getZ() + var4.nextDouble() * 2.0 - 1.0);
             var3.setTame(true, true);
@@ -6957,7 +6955,6 @@ public final class HexEffects {
          boolean var4 = isBoundItem(var0.getStackedOnItem()) && var0.getCarriedItem().has(DataComponents.BUNDLE_CONTENTS);
          if (var3 || var4) {
             var0.setCanceled(true);
-            var0.setCancellationResult(true);
             sendBoundNoStore(var1);
          }
       }
@@ -7770,7 +7767,24 @@ public final class HexEffects {
             Entity var7 = var0.getEntity();
 
             for (int var8 = 0; var8 < 2; var8++) {
-               Item var9 = Items.WOOL.pick(DyeColor.byId(ThreadLocalRandom.current().nextInt(16)));
+               Item var9 = switch (DyeColor.byId(ThreadLocalRandom.current().nextInt(16))) {
+                  case WHITE -> Items.WHITE_WOOL;
+                  case ORANGE -> Items.ORANGE_WOOL;
+                  case MAGENTA -> Items.MAGENTA_WOOL;
+                  case LIGHT_BLUE -> Items.LIGHT_BLUE_WOOL;
+                  case YELLOW -> Items.YELLOW_WOOL;
+                  case LIME -> Items.LIME_WOOL;
+                  case PINK -> Items.PINK_WOOL;
+                  case GRAY -> Items.GRAY_WOOL;
+                  case LIGHT_GRAY -> Items.LIGHT_GRAY_WOOL;
+                  case CYAN -> Items.CYAN_WOOL;
+                  case PURPLE -> Items.PURPLE_WOOL;
+                  case BLUE -> Items.BLUE_WOOL;
+                  case BROWN -> Items.BROWN_WOOL;
+                  case GREEN -> Items.GREEN_WOOL;
+                  case RED -> Items.RED_WOOL;
+                  case BLACK -> Items.BLACK_WOOL;
+               };
                var0.getDrops().add(new ItemEntity(var2, var7.getX(), var7.getY() + 0.5, var7.getZ(), new ItemStack(var9)));
             }
          }
@@ -8903,7 +8917,7 @@ public final class HexEffects {
    }
 
    private static Display.TextDisplay createIncubationDisplay(ServerLevel var0, BlockPos var1, long var2) {
-      Display.TextDisplay var4 = (Display.TextDisplay)EntityTypes.TEXT_DISPLAY.create(var0, EntitySpawnReason.MOB_SUMMONED);
+      Display.TextDisplay var4 = (Display.TextDisplay)EntityType.TEXT_DISPLAY.create(var0, EntitySpawnReason.MOB_SUMMONED);
       if (var4 == null) {
          return null;
       }
@@ -9101,7 +9115,7 @@ public final class HexEffects {
 
    /** 生成一只幼龙幻翼；返回 null 表示创建失败。 */
    private static Phantom spawnBabyDragon(ServerLevel var0, Vec3 var1) {
-      Phantom var2 = (Phantom)EntityTypes.PHANTOM.create(var0, EntitySpawnReason.MOB_SUMMONED);
+      Phantom var2 = (Phantom)EntityType.PHANTOM.create(var0, EntitySpawnReason.MOB_SUMMONED);
       if (var2 == null) {
          return null;
       }
@@ -9110,7 +9124,7 @@ public final class HexEffects {
       var2.setPhantomSize(0);
       // 开启幻翼 AI 以获得原版的飞行、转向和俯仰控制；同时清空全部 AI 目标，禁止它攻击玩家
       var2.setNoAi(false);
-      var2.getGoalSelector().removeAllGoals(goal -> true);
+      var2.removeAllGoals(goal -> true);
       stripPhantomTargetGoals(var2);
       var2.setSilent(true);
       var2.setInvulnerable(true);
@@ -9300,7 +9314,7 @@ public final class HexEffects {
             )) {
                DamageSource var25 = var5.damageSources().mobAttack(var3);
                var24.hurtServer(var5, var25, 4.0F);
-               var24.knockback(0.8, var3.getX() - var24.getX(), var3.getZ() - var24.getZ(), var25, 4.0F);
+               var24.knockback(0.8, var3.getX() - var24.getX(), var3.getZ() - var24.getZ());
             }
          }
       }
@@ -9599,7 +9613,7 @@ public final class HexEffects {
          if (!DRAGON_PETS.containsValue(var1) && var1.getCustomName() != null && isDragonName(var1.getCustomName().getString())) {
             var1.setTarget(null);
             var1.setNoAi(true);
-            var1.getGoalSelector().removeAllGoals(goal -> true);
+            var1.removeAllGoals(goal -> true);
             stripPhantomTargetGoals(var1);
             var1.discard();
          }
@@ -10439,7 +10453,7 @@ public final class HexEffects {
       }
 
       if (var3 == null && var0.level() instanceof ServerLevel var5) {
-         Display.ItemDisplay var6 = EntityTypes.ITEM_DISPLAY.create(var5, EntitySpawnReason.MOB_SUMMONED);
+         Display.ItemDisplay var6 = EntityType.ITEM_DISPLAY.create(var5, EntitySpawnReason.MOB_SUMMONED);
          if (var6 != null) {
             var6.setPos(var0.getX(), var0.getY() + 0.08, var0.getZ());
             var6.setNoGravity(true);
@@ -10542,24 +10556,24 @@ public final class HexEffects {
 
    // 生物类型 → 头颅物品映射
    private static Item headFor(EntityType<?> var0) {
-      if (var0 == EntityTypes.ZOMBIE) {
+      if (var0 == EntityType.ZOMBIE) {
          return Items.ZOMBIE_HEAD;
-      } else if (var0 == EntityTypes.HUSK) {
+      } else if (var0 == EntityType.HUSK) {
          return Items.ZOMBIE_HEAD;
-      } else if (var0 == EntityTypes.SKELETON) {
+      } else if (var0 == EntityType.SKELETON) {
          return Items.SKELETON_SKULL;
-      } else if (var0 == EntityTypes.STRAY) {
+      } else if (var0 == EntityType.STRAY) {
          return Items.SKELETON_SKULL;
-      } else if (var0 == EntityTypes.WITHER_SKELETON) {
+      } else if (var0 == EntityType.WITHER_SKELETON) {
          return Items.WITHER_SKELETON_SKULL;
-      } else if (var0 == EntityTypes.CREEPER) {
+      } else if (var0 == EntityType.CREEPER) {
          return Items.CREEPER_HEAD;
-      } else if (var0 == EntityTypes.ENDER_DRAGON) {
+      } else if (var0 == EntityType.ENDER_DRAGON) {
          return Items.DRAGON_HEAD;
-      } else if (var0 == EntityTypes.PIGLIN) {
+      } else if (var0 == EntityType.PIGLIN) {
          return Items.PIGLIN_HEAD;
       } else {
-         return var0 == EntityTypes.PLAYER ? Items.PLAYER_HEAD : null;
+         return var0 == EntityType.PLAYER ? Items.PLAYER_HEAD : null;
       }
    }
 
@@ -10825,7 +10839,7 @@ public final class HexEffects {
       int var17 = 1 + var3.nextInt(3);
 
       for (int var18 = 0; var18 < var17; var18++) {
-         Skeleton var19 = (Skeleton)EntityTypes.SKELETON.create(var2, EntitySpawnReason.MOB_SUMMONED);
+         Skeleton var19 = (Skeleton)EntityType.SKELETON.create(var2, EntitySpawnReason.MOB_SUMMONED);
          if (var19 != null) {
             var19.setPos(var5.getX() + var3.nextDouble() * 8.0 - 4.0 + 0.5, var5.getY() + 1.0, var5.getZ() + var3.nextDouble() * 8.0 - 4.0 + 0.5);
             Item[] var20 = new Item[]{Items.IRON_HELMET, Items.CHAINMAIL_HELMET, Items.GOLDEN_HELMET, Items.DIAMOND_HELMET};
@@ -11277,7 +11291,7 @@ public final class HexEffects {
             var2.discard();
          }
 
-         Bat var3 = EntityTypes.BAT.create(var1, EntitySpawnReason.MOB_SUMMONED);
+         Bat var3 = EntityType.BAT.create(var1, EntitySpawnReason.MOB_SUMMONED);
          if (var3 != null) {
             var3.setPos(var0.getX(), batFootY(var0), var0.getZ());
             var3.setYRot(var0.getYRot());
@@ -11769,7 +11783,7 @@ public final class HexEffects {
                      if (isOreBlock(var11)) {
                         // 不会开口的发光隐身潜影贝：矿石位置只显示发光轮廓，不再用漂浮掉落物
                         // 缩小到 0.5 倍，让碰撞箱藏进方块内部，玩家可以正常挖掘矿石
-                        Shulker var13 = (Shulker)EntityTypes.SHULKER.create(var4, EntitySpawnReason.MOB_SUMMONED);
+                        Shulker var13 = (Shulker)EntityType.SHULKER.create(var4, EntitySpawnReason.MOB_SUMMONED);
                         if (var13 != null) {
                            var13.setPos(var10.getX() + 0.5, var10.getY() + 0.5, var10.getZ() + 0.5);
                            var13.setNoAi(true);
@@ -11782,7 +11796,7 @@ public final class HexEffects {
                            var13.addTag(XRAY_TAG);
                            var13.getAttribute(Attributes.SCALE).setBaseValue(0.5);
                            // 按矿石类型给发光轮廓上色（红石红、青金石蓝、钻石青…），用计分板队伍实现
-                           TeamColor var14 = oreGlowColor(var11.getBlock());
+                           ChatFormatting var14 = oreGlowColor(var11.getBlock());
                            if (var14 != null) {
                               String var15 = "hexbingo_xray_" + var14.name();
                               var13.addTag(var15);
@@ -11790,7 +11804,7 @@ public final class HexEffects {
                               PlayerTeam var17 = var16.getPlayerTeam(var15);
                               if (var17 == null) {
                                  var17 = var16.addPlayerTeam(var15);
-                                 var17.setColor(Optional.of(var14));
+                                 var17.setColor(var14);
                               }
 
                               var16.addPlayerToTeam(var13.getStringUUID(), var17);
@@ -11815,7 +11829,7 @@ public final class HexEffects {
    }
 
    /** 矿石类型对应的发光轮廓颜色（返回 null 表示用默认白色）。 */
-   private static TeamColor oreGlowColor(Block var0) {
+   private static ChatFormatting oreGlowColor(Block var0) {
       String var1 = BuiltInRegistries.BLOCK.getKey(var0).getPath();
       if (var1.startsWith("deepslate_")) {
          var1 = var1.substring("deepslate_".length());
@@ -11823,27 +11837,27 @@ public final class HexEffects {
 
       switch (var1) {
          case "redstone_ore":
-            return TeamColor.RED;
+            return ChatFormatting.RED;
          case "coal_ore":
-            return TeamColor.DARK_GRAY;
+            return ChatFormatting.DARK_GRAY;
          case "iron_ore":
-            return TeamColor.WHITE;
+            return ChatFormatting.WHITE;
          case "gold_ore":
          case "nether_gold_ore":
          case "gilded_blackstone":
-            return TeamColor.YELLOW;
+            return ChatFormatting.YELLOW;
          case "diamond_ore":
-            return TeamColor.AQUA;
+            return ChatFormatting.AQUA;
          case "emerald_ore":
-            return TeamColor.GREEN;
+            return ChatFormatting.GREEN;
          case "lapis_ore":
-            return TeamColor.BLUE;
+            return ChatFormatting.BLUE;
          case "copper_ore":
-            return TeamColor.GOLD;
+            return ChatFormatting.GOLD;
          case "ancient_debris":
-            return TeamColor.DARK_RED;
+            return ChatFormatting.DARK_RED;
          case "nether_quartz_ore":
-            return TeamColor.WHITE;
+            return ChatFormatting.WHITE;
          default:
             return null;
       }

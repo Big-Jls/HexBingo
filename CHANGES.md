@@ -1,5 +1,25 @@
 # Changelog
 
+## 26.1.2-1.0.0-beta — 2026-11-30
+
+### Changed
+
+- Ported to Minecraft 26.1.2 / NeoForge 26.1.2.120 / ReBongo
+  26.1.2-1.0.0-port.2 / LibX 26.1.2-7.0.6.
+- Team colors use `ChatFormatting` and `PlayerTeam#setColor(ChatFormatting)`.
+- `ItemStackedOnOtherEvent` cancellation no longer calls the 26.2-only
+  `setCancellationResult`.
+- Sheep wool drops use the 16 per-color `Items.*_WOOL` constants.
+- Phantom goal clearing uses the public `Mob#removeAllGoals`.
+- Living-entity knockback uses the 3-argument method; damage is already applied
+  by `hurtServer`.
+- Injects the 43 `bongo.enchantment` tasks into `bongo:normal` / `bongo:hard`
+  at runtime, so ReBongo can still load both task sets standalone.
+
+### Notes
+
+- Maintenance branch: critical bug fixes only; new features go to 26.2 `main`.
+
 ## 26.2-1.49.31 — 2026-11-30
 
 ### Fixed

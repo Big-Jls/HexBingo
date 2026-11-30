@@ -2,6 +2,10 @@
 
 > English: [README.en.md](README.en.md)
 
+> **分支说明（26.1.2）**：当前分支面向 **Minecraft 26.1.2 + NeoForge 26.1.2.120 + ReBongo 26.1.2-1.0.0-port.2 + LibX 26.1.2-7.0.6**，版本号 `26.1.2-x.y.z`（当前 `26.1.2-1.0.0-beta`）。26.2 主线请切换 `main` 分支。
+>
+> **维护策略**：26.1.2 分支仅在出现严重 BUG 时修复；新功能与一般修复优先进入 26.2 `main`。
+
 > **原项目（上游）**
 > - Bongo — <https://github.com/noeppi-noeppi/Bongo>
 > - BingoLobby — <https://github.com/noeppi-noeppi/BingoLobby>
@@ -45,7 +49,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.2.0.93+ 与官方 LibX 26.2-8.0.0。
 2. 安装 ReBongo（`ReBongo-26.2-1.0.0-port.12.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.2-1.49.31.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.1.2-1.0.0-beta.jar` 放入客户端与服务端的 `mods`。
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -250,7 +254,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 需要 JDK 25、NeoForge 26.2.0.93 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.2-1.49.31 `
+.\build.ps1 -Version 26.1.2-1.0.0-beta `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
   -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `
