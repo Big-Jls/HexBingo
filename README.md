@@ -17,7 +17,7 @@
 
 ## 简介
 
-为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.2 移植版）增加 **150 个海克斯强化**：55 银色 / 55 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
+为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.1.2 移植版）增加 **150 个海克斯强化**：55 银色 / 55 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
 
 ## 玩法
 
@@ -37,18 +37,18 @@
 
 | 依赖 | 版本 |
 |---|---|
-| Minecraft | 26.2 |
-| NeoForge | 26.2.0.93 或更高 |
+| Minecraft | 26.1.2 |
+| NeoForge | 26.1.2.120 或更高 |
 | Java | 25 |
-| ReBongo（`modId = bongo`） | 26.2-1.0.0-port.4 或更高 |
-| LibX | 26.2-8.0.0（官方版） |
+| ReBongo（`modId = bongo`） | 26.1.2-1.0.0-port.2 或更高 |
+| LibX | 26.1.2-7.0.6（官方版） |
 
 ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 安装
 
-1. 安装 NeoForge 26.2.0.93+ 与官方 LibX 26.2-8.0.0。
-2. 安装 ReBongo（`ReBongo-26.2-1.0.0-port.12.jar`，`modId` 为 `bongo`）。
+1. 安装 NeoForge 26.1.2.120+ 与官方 LibX 26.1.2-7.0.6。
+2. 安装 ReBongo（`ReBongo-26.1.2-1.0.0-port.2.jar`，`modId` 为 `bongo`）。
 3. 把 `HexBingo-26.1.2-1.0.0-beta.jar` 放入客户端与服务端的 `mods`。
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
@@ -251,14 +251,14 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 构建
 
-需要 JDK 25、NeoForge 26.2.0.93 安装、官方 LibX 与已构建的 ReBongo jar：
+需要 JDK 25、NeoForge 26.1.2 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
 .\build.ps1 -Version 26.1.2-1.0.0-beta `
   -MinecraftDir "D:\minecraft\.minecraft" `
-  -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
-  -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `
-  -BongoJar ".\..\rebongo\dist\ReBongo-26.2-1.0.0-port.13.jar"
+  -NeoForgeVersion "26.1.2" `
+  -LibXJar "D:\minecraft\.minecraft\versions\neoforge-26.1.2.120\mods\LibX-26.1.2-7.0.6.jar" `
+  -BongoJar ".\..\rebongo\dist\ReBongo-26.1.2-1.0.0-port.2.jar"
 ```
 
 产物：`dist/HexBingo-<version>.jar`。

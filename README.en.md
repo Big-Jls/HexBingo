@@ -17,7 +17,7 @@
 
 ## What is this
 
-An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.2 port of Bongo) that adds **150 hex augments**: 55 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
+An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.1.2 port of Bongo) that adds **150 hex augments**: 55 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
 
 ## Gameplay
 
@@ -37,18 +37,18 @@ An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.2 p
 
 | Dependency | Version |
 |---|---|
-| Minecraft | 26.2 |
-| NeoForge | 26.2.0.93 or newer |
+| Minecraft | 26.1.2 |
+| NeoForge | 26.1.2.120 or newer |
 | Java | 25 |
-| ReBongo (`modId = bongo`) | 26.2-1.0.0-port.4 or newer |
-| LibX | 26.2-8.0.0 (official release) |
+| ReBongo (`modId = bongo`) | 26.1.2-1.0.0-port.2 or newer |
+| LibX | 26.1.2-7.0.6 (official release) |
 
 ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Installation
 
-1. Install NeoForge 26.2.0.93+ and official LibX 26.2-8.0.0.
-2. Install ReBongo (`ReBongo-26.2-1.0.0-port.12.jar`, `modId` is `bongo`).
+1. Install NeoForge 26.1.2.120+ and official LibX 26.1.2-7.0.6.
+2. Install ReBongo (`ReBongo-26.1.2-1.0.0-port.2.jar`, `modId` is `bongo`).
 3. Put `HexBingo-26.1.2-1.0.0-beta.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
@@ -248,14 +248,14 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Building
 
-Requires JDK 25, a NeoForge 26.2.0.93 installation, official LibX and a built ReBongo jar:
+Requires JDK 25, a NeoForge 26.1.2 installation, official LibX and a built ReBongo jar:
 
 ```powershell
 .\build.ps1 -Version 26.1.2-1.0.0-beta `
   -MinecraftDir "D:\minecraft\.minecraft" `
-  -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
-  -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `
-  -BongoJar ".\..\rebongo\dist\ReBongo-26.2-1.0.0-port.13.jar"
+  -NeoForgeVersion "26.1.2" `
+  -LibXJar "D:\minecraft\.minecraft\versions\neoforge-26.1.2.120\mods\LibX-26.1.2-7.0.6.jar" `
+  -BongoJar ".\..\rebongo\dist\ReBongo-26.1.2-1.0.0-port.2.jar"
 ```
 
 Output: `dist/HexBingo-<version>.jar`.
