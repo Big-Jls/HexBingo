@@ -1,5 +1,18 @@
 # Changelog
 
+## 26.2-1.49.32 — 2026-12-01
+
+### Fixed
+
+- **Exile-safe teleports**: while exiled (`ended?`, nether start, dimensional
+  banish), structure teleport hexes no longer teleport the player; they search or
+  generate the structure from the saved pre-exile position and hand out a
+  structure map. Biome teleports are refused too, `star_voyage` is refused while
+  exiled, and dying no longer clears the End exile.
+- **Full inventory when dropping a bound item**: the bound item now replaces the
+  first non-bound inventory slot and the replaced item is dropped at the player's
+  feet instead of deleting the bound item.
+
 ## 26.2-1.49.31 — 2026-11-30
 
 ### Fixed
