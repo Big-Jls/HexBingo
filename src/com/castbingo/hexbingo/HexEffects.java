@@ -3078,6 +3078,11 @@ public final class HexEffects {
 
    // 凝视深渊：传送到最近的 deep_dark 群系
    private static void gazeAbyss(ServerPlayer var0) {
+      if (isTeleportExiled(var0)) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+         return;
+      }
+
       MinecraftServer var1 = var0.level().getServer();
       if (var1 == null) {
          return;
@@ -3227,6 +3232,11 @@ public final class HexEffects {
 
    // 故乡的樱花开了：传送到最近的樱花群系
    private static void cherryGrove(ServerPlayer var0) {
+      if (isTeleportExiled(var0)) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+         return;
+      }
+
       MinecraftServer var1 = var0.level().getServer();
       if (var1 == null) {
          return;
@@ -11079,7 +11089,7 @@ public final class HexEffects {
 
    public static void onSpecialDeath(ServerPlayer var0) {
       endBatForm(var0, false);
-      END_EXILE.remove(var0.getUUID());
+      // 结束了？的放逐不能因死亡提前解除：否则死亡重生会把玩家送回主世界，后续 tickEndExile 会再拉回末地
       endMindControlFor(var0);
    }
 
