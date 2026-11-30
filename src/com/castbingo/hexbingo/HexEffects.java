@@ -381,6 +381,7 @@ public final class HexEffects {
    private static final Map<UUID, Double> VOYAGE_START_Y = new HashMap<>();
    private static final Set<UUID> NETHER_SENT = new HashSet<>();
    private static final Set<UUID> NETHER_ESCAPED = new HashSet<>();
+   private static final Map<UUID, TeleportOrigin> NETHER_ORIGIN = new HashMap<>();
    // 在地狱死亡后待处理的玩家：重生时送回地狱，死亡不算“活着返回主世界”
    private static final Set<UUID> NETHER_DIED = new HashSet<>();
    private static final Map<UUID, BlockPos> NETHER_DEATH_POS = new HashMap<>();
@@ -1393,6 +1394,7 @@ public final class HexEffects {
       SONG_BUFFS.remove(var0.getUUID());
       NETHER_SENT.remove(var0.getUUID());
       NETHER_ESCAPED.remove(var0.getUUID());
+      NETHER_ORIGIN.remove(var0.getUUID());
       NETHER_DIED.remove(var0.getUUID());
       NETHER_DEATH_POS.remove(var0.getUUID());
       SHIELD_READY.remove(var0.getUUID());
@@ -1573,6 +1575,7 @@ public final class HexEffects {
          UUID var20 = var5.getUUID();
          if (NETHER_SENT.contains(var20) && !NETHER_ESCAPED.contains(var20) && var5.level().dimension() == Level.OVERWORLD) {
             NETHER_ESCAPED.add(var20);
+            NETHER_ORIGIN.remove(var20);
             NETHER_DIED.remove(var20);
             NETHER_DEATH_POS.remove(var20);
             var5.sendSystemMessage(Component.translatable("hexbingo.msg.nether_return").withStyle(ChatFormatting.GREEN));
@@ -3044,6 +3047,9 @@ public final class HexEffects {
       MinecraftServer var1 = var0.level().getServer();
       if (var1 != null) {
          ServerLevel var2 = var1.overworld();
+         if (handleExiledStructure(var0, var2, StructureTags.VILLAGE, "minecraft:village")) {
+            return;
+         }
          BlockPos var3 = var2.findNearestMapStructure(StructureTags.VILLAGE, var0.blockPosition(), 100, false);
          if (var3 == null) {
             if (!generateStructure(var0, var2, "minecraft:village", "hexbingo.msg.village_tp")) {
@@ -3074,6 +3080,11 @@ public final class HexEffects {
 
    // 凝视深渊：传送到最近的 deep_dark 群系
    private static void gazeAbyss(ServerPlayer var0) {
+      if (isTeleportExiled(var0)) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+         return;
+      }
+
       MinecraftServer var1 = var0.level().getServer();
       if (var1 == null) {
          return;
@@ -3136,6 +3147,9 @@ public final class HexEffects {
       }
 
       ServerLevel var2 = var1.overworld();
+      if (handleExiledStructure(var0, var2, PILLAGER_OUTPOST, "minecraft:pillager_outpost")) {
+         return;
+      }
       BlockPos var3 = var2.findNearestMapStructure(PILLAGER_OUTPOST, var0.blockPosition(), 100, false);
       if (var3 != null) {
          BlockPos var4 = structureCenter(var2, var3, PILLAGER_OUTPOST);
@@ -3220,6 +3234,11 @@ public final class HexEffects {
 
    // 故乡的樱花开了：传送到最近的樱花群系
    private static void cherryGrove(ServerPlayer var0) {
+      if (isTeleportExiled(var0)) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+         return;
+      }
+
       MinecraftServer var1 = var0.level().getServer();
       if (var1 == null) {
          return;
@@ -4192,6 +4211,7 @@ public final class HexEffects {
             }
 
             buildNetherPlatform(var2, var3, var5, var4);
+            NETHER_ORIGIN.put(var0.getUUID(), new TeleportOrigin(var0.level().dimension(), var0.getX(), var0.getY(), var0.getZ()));
             var0.teleportTo(var2, var3 + 0.5, var5, var4 + 0.5, Set.of(), var0.getYRot(), var0.getXRot(), false);
             NETHER_SENT.add(var0.getUUID());
             NETHER_ESCAPED.remove(var0.getUUID());
@@ -4296,6 +4316,9 @@ public final class HexEffects {
    }
 
    private static void teleportToStructure(ServerPlayer var0, ServerLevel var5, TagKey<Structure> var1, String var2, String var3, String var4) {
+      if (handleExiledStructure(var0, var5, var1, var4)) {
+         return;
+      }
       BlockPos var6 = var5.findNearestMapStructure(var1, var0.blockPosition(), 100, false);
       if (var6 == null) {
          if (!generateStructure(var0, var5, var4, var2)) {
@@ -4347,6 +4370,91 @@ public final class HexEffects {
                }
             }
          }
+      }
+   }
+
+   // 由 /locate 返回的区块坐标反查结构实际包围盒中心（locate 的 Y 恒为 0）；按目标结构标签过滤，避免选中相邻的其它结构
+   private static boolean isTeleportExiled(ServerPlayer var0) {
+      return exileOrigin(var0) != null;
+   }
+
+   private static TeleportOrigin exileOrigin(ServerPlayer var0) {
+      UUID var1 = var0.getUUID();
+      ExileState var2 = END_EXILE.get(var1);
+      if (var2 != null) {
+         return new TeleportOrigin(var2.dimension(), var2.x(), var2.y(), var2.z());
+      }
+      BanishState var3 = BANISHED.get(var1);
+      if (var3 != null) {
+         return new TeleportOrigin(var3.dimension, var3.x, var3.y, var3.z);
+      }
+      if (NETHER_SENT.contains(var1) && !NETHER_ESCAPED.contains(var1)) {
+         TeleportOrigin var4 = NETHER_ORIGIN.get(var1);
+         if (var4 != null) {
+            return var4;
+         }
+      }
+      return null;
+   }
+
+   private static BlockPos originPos(TeleportOrigin var0, ServerLevel var1) {
+      double var2 = var0.x();
+      double var4 = var0.z();
+      if (var0.dimension().equals(Level.OVERWORLD) && var1.dimension().equals(Level.NETHER)) {
+         var2 /= 8.0;
+         var4 /= 8.0;
+      } else if (var0.dimension().equals(Level.NETHER) && var1.dimension().equals(Level.OVERWORLD)) {
+         var2 *= 8.0;
+         var4 *= 8.0;
+      }
+      return BlockPos.containing(var2, var0.y(), var4);
+   }
+
+   /**
+    * Exiled players cannot be teleported: find/generate the structure from the
+    * saved pre-exile position and only give the player a map.
+    */
+   private static boolean handleExiledStructure(ServerPlayer var0, ServerLevel var1, TagKey<Structure> var2, String var3) {
+      TeleportOrigin var4 = exileOrigin(var0);
+      if (var4 == null) {
+         return false;
+      }
+
+      BlockPos var5 = originPos(var4, var1);
+      BlockPos var6 = var1.findNearestMapStructure(var2, var5, 100, false);
+      if (var6 == null) {
+         var6 = generateStructurePosition(var1, var5.getX(), var5.getZ(), var3);
+      }
+      if (var6 == null) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_structure_none").withStyle(ChatFormatting.GRAY));
+         return true;
+      }
+
+      BlockPos var7 = structureCenter(var1, var6, var2);
+      if (var7 != null) {
+         var6 = var7;
+      }
+      var0.addItem(structureMap(var1, var6));
+      var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_structure_map").withStyle(ChatFormatting.GOLD));
+      return true;
+   }
+
+   private static ItemStack structureMap(ServerLevel var0, BlockPos var1) {
+      var0.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+      ItemStack var2 = MapItem.create(var0, var1.getX(), var1.getZ(), (byte)1, true, true);
+      var2.set(DataComponents.CUSTOM_NAME, Component.translatable("hexbingo.item.exile_structure_map"));
+      int var3 = var0.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, var1.getX(), var1.getZ());
+      MapItemSavedData.addTargetDecoration(var2, new BlockPos(var1.getX(), var3, var1.getZ()), "+", MapDecorationTypes.RED_X);
+      return var2;
+   }
+
+   private static BlockPos generateStructurePosition(ServerLevel var0, int var1, int var2, String var3) {
+      if (var3.equals("minecraft:shipwreck")) {
+         return generateShipwreckAt(var0, var1, var2, 250);
+      } else {
+         return var3.equals("minecraft:trial_chambers")
+            ? generateTrialChambers(var0, var1, var2, 200)
+            : generateStructureAt(var0, var1, var2, var3, 200);
       }
    }
 
@@ -4477,13 +4585,14 @@ public final class HexEffects {
 
    // 致敬爱情兜底：沉船只在海洋/沙滩生物群系可放置，故由近及远搜寻合适位置再生成
    private static BlockPos generateShipwreckAt(ServerLevel var2, ServerPlayer var0, int var1) {
+      return generateShipwreckAt(var2, var0.getBlockX(), var0.getBlockZ(), var1);
+   }
+
+   private static BlockPos generateShipwreckAt(ServerLevel var2, int var4, int var5, int var1) {
       MinecraftServer var3 = var2.getServer();
       if (var3 == null) {
          return null;
       }
-
-      int var4 = var0.getBlockX();
-      int var5 = var0.getBlockZ();
 
       for (int var6 = 8; var6 <= var1; var6 += 8) {
          int var7 = Math.max(12, var6 / 2);
@@ -4581,6 +4690,9 @@ public final class HexEffects {
          return;
       }
 
+      if (handleExiledStructure(var0, var1, TRIAL_CHAMBERS, "minecraft:trial_chambers")) {
+         return;
+      }
       BlockPos var2 = var1.findNearestMapStructure(TRIAL_CHAMBERS, var0.blockPosition(), 100, false);
       if (var2 != null) {
          // 先按涂蜡铜块/凝灰岩等特征方块锁定试炼大厅内部，再找安全落脚点
@@ -4669,6 +4781,10 @@ public final class HexEffects {
    }
 
    private static BlockPos generateTrialChambers(ServerLevel var2, ServerPlayer var0, int var1) {
+      return generateTrialChambers(var2, var0.getBlockX(), var0.getBlockZ(), var1);
+   }
+
+   private static BlockPos generateTrialChambers(ServerLevel var2, int var8x, int var9x, int var1) {
       MinecraftServer var3 = var2.getServer();
       if (var3 == null) {
          return null;
@@ -4678,8 +4794,8 @@ public final class HexEffects {
 
       for (int var5 = 0; var5 < 8; var5++) {
          double var6 = var4.nextDouble() * Math.PI * 2.0;
-         int var8 = var0.getBlockX() + (int)Math.round(Math.cos(var6) * (double)var1);
-         int var9 = var0.getBlockZ() + (int)Math.round(Math.sin(var6) * (double)var1);
+         int var8 = var8x + (int)Math.round(Math.cos(var6) * (double)var1);
+         int var9 = var9x + (int)Math.round(Math.sin(var6) * (double)var1);
          var2.getChunk(var8 >> 4, var9 >> 4);
          int var11 = -40;
          BlockPos var12 = new BlockPos(var8, var11, var9);
@@ -4703,6 +4819,10 @@ public final class HexEffects {
    }
 
    private static BlockPos generateStructureAt(ServerLevel var3, ServerPlayer var0, String var1, int var2) {
+      return generateStructureAt(var3, var0.getBlockX(), var0.getBlockZ(), var1, var2);
+   }
+
+   private static BlockPos generateStructureAt(ServerLevel var3, int var9x, int var10x, String var1, int var2) {
       MinecraftServer var4 = var3.getServer();
       if (var4 == null) {
          return null;
@@ -4711,8 +4831,8 @@ public final class HexEffects {
 
          for (int var6 = 0; var6 < 8; var6++) {
             double var7 = var5.nextDouble() * Math.PI * 2.0;
-            int var9 = var0.getBlockX() + (int)Math.round(Math.cos(var7) * (double)var2);
-            int var10 = var0.getBlockZ() + (int)Math.round(Math.sin(var7) * (double)var2);
+            int var9 = var9x + (int)Math.round(Math.cos(var7) * (double)var2);
+            int var10 = var10x + (int)Math.round(Math.sin(var7) * (double)var2);
             var3.getChunk(var9 >> 4, var10 >> 4);
             int var11 = var3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, var9, var10);
             BlockPos var12 = new BlockPos(var9, var11, var10);
@@ -4810,6 +4930,10 @@ public final class HexEffects {
    }
 
    private static void startVoyage(ServerPlayer var0) {
+      if (isTeleportExiled(var0)) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+         return;
+      }
       if (var0.level() instanceof ServerLevel var1) {
          double var9 = var0.getX();
          double var4 = var0.getZ();
@@ -10945,7 +11069,7 @@ public final class HexEffects {
 
    public static void onSpecialDeath(ServerPlayer var0) {
       endBatForm(var0, false);
-      END_EXILE.remove(var0.getUUID());
+      // 结束了？的放逐不能因死亡提前解除：否则死亡重生会把玩家送回主世界，后续 tickEndExile 会再拉回末地
       endMindControlFor(var0);
    }
 
@@ -12956,6 +13080,14 @@ public final class HexEffects {
          this.readyAt = var3;
          this.display = var5;
       }
+   }
+
+   private record TeleportOrigin(
+      ResourceKey<Level> dimension,
+      double x,
+      double y,
+      double z
+   ) {
    }
 
    private record ExileState(
