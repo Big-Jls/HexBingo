@@ -73,7 +73,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
@@ -7070,11 +7069,46 @@ public final class HexEffects {
    public static void onItemToss(ItemTossEvent var0) {
       if (var0.getPlayer() instanceof ServerPlayer var1 && isBoundItem(var0.getEntity().getItem())) {
          ItemStack var2 = var0.getEntity().getItem().copy();
-         var0.setCanceled(true);
          var1.getInventory().add(var2);
+         if (!var2.isEmpty()) {
+            // 背包放不下：用绑定物品替换第一个非绑定槽位，被替换的物品直接丢到脚下
+            int var3 = firstReplaceableSlot(var1);
+            if (var3 >= 0) {
+               ItemStack var4 = var1.getInventory().getItem(var3).copy();
+               var1.getInventory().setItem(var3, var2.copy());
+               var1.drop(var4, false);
+               var1.containerMenu.broadcastChanges();
+               var0.setCanceled(true);
+               var1.sendOverlayMessage(
+                  Component.translatable("hexbingo.msg.bound_swap", var4.getHoverName()).withStyle(ChatFormatting.GRAY)
+               );
+               return;
+            }
+
+            // 所有槽位都是绑定物品：剩余部分留在原物品实体上并允许正常落地，避免被删除
+            var0.getEntity().setItem(var2);
+            var1.sendOverlayMessage(Component.translatable("hexbingo.msg.bound_no_space").withStyle(ChatFormatting.RED));
+            return;
+         }
+
+         var0.setCanceled(true);
          var1.containerMenu.broadcastChanges();
          sendBoundNoDrop(var1);
       }
+   }
+
+   /** 背包 0-35 格中第一个可以替换的非绑定槽位；没有则返回 -1。 */
+   private static int firstReplaceableSlot(ServerPlayer var0) {
+      int var1 = Math.min(36, var0.getInventory().getContainerSize());
+
+      for (int var2 = 0; var2 < var1; var2++) {
+         ItemStack var3 = var0.getInventory().getItem(var2);
+         if (!var3.isEmpty() && !isBoundItem(var3)) {
+            return var2;
+         }
+      }
+
+      return -1;
    }
 
    public static void onItemStackedOnOther(ItemStackedOnOtherEvent var0) {
@@ -9701,16 +9735,16 @@ public final class HexEffects {
       }
    }
 
-   /** 26.2 的 BlockItemTags 同时提供方块标签与物品标签，这里用方块标签判断是否为矿物。 */
+   /** 26.1.2 的矿物标签在 BlockTags 中；BlockItemTags 是 26.2 专属类。 */
    private static boolean isDragonOre(BlockState var0) {
-      return var0.is(BlockItemTags.COAL_ORES.block())
-         || var0.is(BlockItemTags.IRON_ORES.block())
-         || var0.is(BlockItemTags.COPPER_ORES.block())
-         || var0.is(BlockItemTags.GOLD_ORES.block())
-         || var0.is(BlockItemTags.REDSTONE_ORES.block())
-         || var0.is(BlockItemTags.LAPIS_ORES.block())
-         || var0.is(BlockItemTags.DIAMOND_ORES.block())
-         || var0.is(BlockItemTags.EMERALD_ORES.block())
+      return var0.is(BlockTags.COAL_ORES)
+         || var0.is(BlockTags.IRON_ORES)
+         || var0.is(BlockTags.COPPER_ORES)
+         || var0.is(BlockTags.GOLD_ORES)
+         || var0.is(BlockTags.REDSTONE_ORES)
+         || var0.is(BlockTags.LAPIS_ORES)
+         || var0.is(BlockTags.DIAMOND_ORES)
+         || var0.is(BlockTags.EMERALD_ORES)
          || var0.is(Blocks.NETHER_QUARTZ_ORE)
          || var0.is(Blocks.NETHER_GOLD_ORE)
          || var0.is(Blocks.ANCIENT_DEBRIS);
