@@ -156,6 +156,8 @@
     "hexbingo.msg.untouchable_cooldown":  "You Cannot Touch Me cooldown: %s seconds.",
     "hexbingo.msg.bound_no_drop":  "Bound items cannot be dropped!",
     "hexbingo.msg.bound_no_store":  "Bound items cannot be stored in containers or frames!",
+    "hexbingo.msg.bound_swap":  "Inventory full: dropped %s to keep the bound item.",
+    "hexbingo.msg.bound_no_space":  "Inventory full and no slot can be swapped; the bound item was dropped at your feet.",
     "hexbingo.msg.spawn_eggs":  "Pokemon Master: gained 6 random spawn eggs.",
     "hexbingo.msg.raven_bad":  "Raven Mouth: your task \"%s\" was reverted to incomplete.",
     "hexbingo.msg.raven_good":  "Raven Mouth: randomly completed task \"%s\".",

@@ -156,6 +156,8 @@
     "hexbingo.msg.untouchable_cooldown":  "你摸不到冷却中：%s 秒。",
     "hexbingo.msg.bound_no_drop":  "绑定物品不能丢弃！",
     "hexbingo.msg.bound_no_store":  "绑定物品不能放入容器或展示框！",
+    "hexbingo.msg.bound_swap":  "背包已满，已丢出 %s 来放回绑定物品。",
+    "hexbingo.msg.bound_no_space":  "背包已满且没有可替换的物品，绑定物品已掉落在脚下。",
     "hexbingo.msg.spawn_eggs":  "宝可梦大师：获得 6 个随机刷怪蛋。",
     "hexbingo.msg.raven_bad":  "乌鸦嘴：你的任务「%s」被退回未完成。",
     "hexbingo.msg.raven_good":  "乌鸦嘴：随机完成了任务「%s」。",

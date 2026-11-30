@@ -6783,11 +6783,46 @@ public final class HexEffects {
    public static void onItemToss(ItemTossEvent var0) {
       if (var0.getPlayer() instanceof ServerPlayer var1 && isBoundItem(var0.getEntity().getItem())) {
          ItemStack var2 = var0.getEntity().getItem().copy();
-         var0.setCanceled(true);
          var1.getInventory().add(var2);
+         if (!var2.isEmpty()) {
+            // 背包放不下：用绑定物品替换第一个非绑定槽位，被替换的物品直接丢到脚下
+            int var3 = firstReplaceableSlot(var1);
+            if (var3 >= 0) {
+               ItemStack var4 = var1.getInventory().getItem(var3).copy();
+               var1.getInventory().setItem(var3, var2.copy());
+               var1.drop(var4, false);
+               var1.containerMenu.broadcastChanges();
+               var0.setCanceled(true);
+               var1.displayClientMessage(
+                  Component.translatable("hexbingo.msg.bound_swap", var4.getHoverName()).withStyle(ChatFormatting.GRAY), true
+               );
+               return;
+            }
+
+            // 所有槽位都是绑定物品：剩余部分留在原物品实体上并允许正常落地，避免被删除
+            var0.getEntity().setItem(var2);
+            var1.displayClientMessage(Component.translatable("hexbingo.msg.bound_no_space").withStyle(ChatFormatting.RED), true);
+            return;
+         }
+
+         var0.setCanceled(true);
          var1.containerMenu.broadcastChanges();
          sendBoundNoDrop(var1);
       }
+   }
+
+   /** 背包 0-35 格中第一个可以替换的非绑定槽位；没有则返回 -1。 */
+   private static int firstReplaceableSlot(ServerPlayer var0) {
+      int var1 = Math.min(36, var0.getInventory().getContainerSize());
+
+      for (int var2 = 0; var2 < var1; var2++) {
+         ItemStack var3 = var0.getInventory().getItem(var2);
+         if (!var3.isEmpty() && !isBoundItem(var3)) {
+            return var2;
+         }
+      }
+
+      return -1;
    }
 
    public static void onItemStackedOnOther(ItemStackedOnOtherEvent var0) {
