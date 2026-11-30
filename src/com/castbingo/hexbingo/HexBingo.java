@@ -65,6 +65,9 @@ public final class HexBingo {
       NeoForge.EVENT_BUS.addListener(HexManager::onServerTick);
       NeoForge.EVENT_BUS.addListener(HexManager::onPlayerJoin);
       NeoForge.EVENT_BUS.addListener(HexManager::onPlayerRespawn);
+      NeoForge.EVENT_BUS.addListener(HexTaskMerge::onServerStarted);
+      NeoForge.EVENT_BUS.addListener(HexTaskMerge::onServerTick);
+      NeoForge.EVENT_BUS.addListener(HexTaskMerge::onDatapackSync);
       NeoForge.EVENT_BUS.register(new HexEvents());
       if (FMLEnvironment.getDist() == Dist.CLIENT) {
          var2.addListener(HexKeys::register);

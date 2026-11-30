@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.2-1.49.31 — 2026-11-30
+
+### Fixed
+
+- **Enchantment tasks are back with HexBingo installed**: ReBongo no longer ships
+  the HexBingo-only `bongo.enchantment` tasks so it can load `normal` / `hard`
+  standalone. HexBingo now appends its 43 enchantment tasks to the loaded
+  `bongo:normal` and `bongo:hard` groups at server start and after `/reload`.
+  A plain resource override cannot be used because ReBongo's data pack wins for
+  the same `data/bongo/bingo_tasks/*.json` paths.
+
 ## 26.2-1.49.30 — 2026-11-23
 
 ### Fixed
