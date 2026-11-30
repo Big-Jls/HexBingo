@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.1-1.0.4-beta — 2026-12-01
+
+### Fixed
+
+- **Full inventory when dropping a bound item**: the bound item now replaces the
+  first non-bound inventory slot and the replaced item is dropped at the player's
+  feet instead of deleting the bound item.
+
 ## 1.20.1-1.0.3-beta — 2026-11-23
 
 ### Fixed
