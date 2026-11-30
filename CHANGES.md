@@ -1,5 +1,26 @@
 # Changelog
 
+## 26.1.2-1.0.1-beta — 2026-12-01
+
+### Fixed
+
+- **Riding an adult dragon into blocks crashed the game**: `isDragonOre` referenced
+  the 26.2-only `BlockItemTags` class; it now uses the 26.1.2 `BlockTags` ore tags.
+  The build script also no longer puts 26.2 / foreign patched client jars on the
+  26.1.2 compile classpath, so 26.2-only API usage fails at compile time.
+- **Exile-safe teleports**: while exiled (`ended?`, nether start, dimensional
+  banish), structure teleport hexes no longer teleport the player; they search or
+  generate the structure from the saved pre-exile position and hand out a
+  structure map. `star_voyage` is refused while exiled, and dying no longer
+  clears the End exile.
+- **Full inventory when dropping a bound item**: the bound item now replaces the
+  first non-bound inventory slot and the replaced item is dropped at the player's
+  feet instead of deleting the bound item.
+
+### Changed
+
+- README requirements and build example now target 26.1.2 instead of 26.2.
+
 ## 26.1.2-1.0.0-beta — 2026-11-30
 
 ### Changed

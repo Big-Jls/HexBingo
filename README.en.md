@@ -2,7 +2,7 @@
 
 > 中文: [README.md](README.md)
 
-> **Branch note (26.1.2)**: this branch targets **Minecraft 26.1.2 + NeoForge 26.1.2.120 + ReBongo 26.1.2-1.0.0-port.2 + LibX 26.1.2-7.0.6**, versioned `26.1.2-x.y.z` (currently `26.1.2-1.0.0-beta`). For the 26.2 mainline use the `main` branch.
+> **Branch note (26.1.2)**: this branch targets **Minecraft 26.1.2 + NeoForge 26.1.2.120 + ReBongo 26.1.2-1.0.0-port.2 + LibX 26.1.2-7.0.6**, versioned `26.1.2-x.y.z` (currently `26.1.2-1.0.1-beta`). For the 26.2 mainline use the `main` branch.
 >
 > **Maintenance policy**: the 26.1.2 branch only receives critical bug fixes; new features and general fixes go to 26.2 `main` first.
 
@@ -49,7 +49,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.1.2.120+ and official LibX 26.1.2-7.0.6.
 2. Install ReBongo (`ReBongo-26.1.2-1.0.0-port.2.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.1.2-1.0.0-beta.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.1.2-1.0.1-beta.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -251,7 +251,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.1.2 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.1.2-1.0.0-beta `
+.\build.ps1 -Version 26.1.2-1.0.1-beta `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.1.2" `
   -LibXJar "D:\minecraft\.minecraft\versions\neoforge-26.1.2.120\mods\LibX-26.1.2-7.0.6.jar" `

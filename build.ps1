@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "26.1.2-1.0.0-beta",
+    [string]$Version = "26.1.2-1.0.1-beta",
     [string]$MinecraftDir = "D:\minecraft\.minecraft",
     [string]$NeoForgeVersion = "26.1.2",
     [string]$NeoForgeFullVersion = "26.1.2.120",
