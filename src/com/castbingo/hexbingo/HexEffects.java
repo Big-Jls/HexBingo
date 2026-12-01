@@ -4145,7 +4145,8 @@ public final class HexEffects {
             if (!var2.hexes(var0.getUUID()).contains(var5.id())
                && !var5.id().equals(HexRegistry.OFFER_UPGRADE)
                && !var5.id().equals(HexRegistry.ASCETIC)
-               && !var5.id().equals(HexRegistry.ALL_MINE)) {
+               && !var5.id().equals(HexRegistry.ALL_MINE)
+               && !(isEndExiled(var0) && var5.id().equals("star_voyage"))) {
                var3.add(var5);
             }
          }
@@ -4930,16 +4931,13 @@ public final class HexEffects {
    }
 
    private static void startVoyage(ServerPlayer var0) {
-      if (isTeleportExiled(var0)) {
-         var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
-         return;
-      }
+      // 放逐期间不再直接拒绝使用：改为在获取阶段排除，这里用 exileTeleport 绕过放逐期传送拦截
       if (var0.level() instanceof ServerLevel var1) {
          double var9 = var0.getX();
          double var4 = var0.getZ();
          // 以玩家当前高度为基准向上 256 格；不超出世界最高建筑高度
          double var8 = Math.min(var0.getY() + 256.0, var1.getMaxY() - 4.0);
-         var0.teleportTo(var1, var9, var8, var4, Set.of(), var0.getYRot(), var0.getXRot(), false);
+         exileTeleport(var0, var1, var9, var8, var4, var0.getYRot(), var0.getXRot());
          BlockPos var6 = BlockPos.containing(var9, var8 - 1.0, var4);
 
          for (int var7 = -1; var7 <= 1; var7++) {
@@ -5231,6 +5229,7 @@ public final class HexEffects {
                      || var1x.id().equals(HexRegistry.OFFER_UPGRADE)
                      || var1x.id().equals(HexRegistry.ASCETIC)
                      || var1x.id().equals(HexRegistry.ALL_MINE)
+                     || (isEndExiled(var0) && var1x.id().equals("star_voyage"))
                      || var4.contains(var1x.id())
                );
                GRANT_DEPTH.set(GRANT_DEPTH.get() + 1);
@@ -8115,7 +8114,8 @@ public final class HexEffects {
                   && !var7.id().equals(HexRegistry.OFFER_UPGRADE)
                   && !var7.id().equals(HexRegistry.ASCETIC)
                   && !var7.id().equals(HexRegistry.ALL_MINE)
-                  && !var7.id().equals("still_water")) {
+                  && !var7.id().equals("still_water")
+                  && !(isEndExiled(var0) && var7.id().equals("star_voyage"))) {
                   var5.add(var7);
                }
             }
@@ -8181,7 +8181,8 @@ public final class HexEffects {
                if (!var2.hexes(var3).contains(var10.id())
                   && !var10.id().equals(HexRegistry.OFFER_UPGRADE)
                   && !var10.id().equals(HexRegistry.ASCETIC)
-                  && !var10.id().equals(HexRegistry.ALL_MINE)) {
+                  && !var10.id().equals(HexRegistry.ALL_MINE)
+                  && !(isEndExiled(var0) && var10.id().equals("star_voyage"))) {
                   var4.add(var10);
                }
             }

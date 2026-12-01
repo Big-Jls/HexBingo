@@ -45,7 +45,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.2.0.93+ and official LibX 26.2-8.0.0.
 2. Install ReBongo (`ReBongo-26.2-1.0.0-port.12.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.2-1.49.31.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.2-1.49.33.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -87,7 +87,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Pearl Stock | `pearl_stock` | Gain 8 ender pearls and 2 blaze powder. |
 | Practice Day | `practice_day` | Permanent Haste I. |
 | Breaking Into Hell | `nether_start` | Immediately sent to the Nether; /tp, /bp and /bingo tp are disabled until you return to the Overworld alive. Dying in the Nether sends you back. |
-| Star Voyage | `star_voyage` | Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot. |
+| Star Voyage | `star_voyage` | Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot. Cannot sail while exiled by a hex. |
 | Perspective Swap | `swap_tasks` | Randomly swap the positions of two tasks on the current Bingo card. |
 | Swift Scout | `mushroom_scout` | Random mushrooms (including nether fungi) grow in a 3 block radius around you. |
 | Wormhole | `wormhole` | Instantly teleport to a random spot 1-1000 blocks away. |
@@ -247,7 +247,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.2.0.93 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.2-1.49.31 `
+.\build.ps1 -Version 26.2-1.49.33 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
   -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `

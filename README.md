@@ -45,7 +45,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.2.0.93+ 与官方 LibX 26.2-8.0.0。
 2. 安装 ReBongo（`ReBongo-26.2-1.0.0-port.12.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.2-1.49.31.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.2-1.49.33.jar` 放入客户端与服务端的 `mods`。
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -88,7 +88,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 | 珍珠储备 | `pearl_stock` | 获得 8 个末影珍珠和 2 个烈焰粉。 |
 | 练手日 | `practice_day` | 永久获得急迫 I。 |
 | 地狱无门闯进来 | `nether_start` | 立即被传送到地狱，并禁用 /tp、/bp 与 /bingo tp；必须活着返回主世界才会解除，在地狱死亡会被送回地狱。 |
-| 星际航行 | `star_voyage` | 传送到你当前高度上方 256 格并获得一个平台和水桶；必须用水桶安全落地，否则会摔死。成功落地后随机解锁 1 个 Bingo 格子。 |
+| 星际航行 | `star_voyage` | 传送到你当前高度上方 256 格并获得一个平台和水桶；必须用水桶安全落地，否则会摔死。成功落地后随机解锁 1 个 Bingo 格子。被海克斯放逐期间不允许航行。 |
 | 换位思考 | `swap_tasks` | 随机交换当前 Bingo 卡片上两个任务的位置。 |
 | 迅捷斥候 | `mushroom_scout` | 以你为中心 3 格内随机长出各种蘑菇（含地狱菌类）。 |
 | 虫洞 | `wormhole` | 立即随机传送到距当前位置 1–1000 格的地方。 |
@@ -250,7 +250,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 需要 JDK 25、NeoForge 26.2.0.93 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.2-1.49.31 `
+.\build.ps1 -Version 26.2-1.49.33 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
   -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `

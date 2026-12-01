@@ -1,5 +1,17 @@
 # Changelog
 
+## 26.2-1.49.33 — 2026-12-01
+
+### Changed
+
+- **Star Voyage while exiled**: using `star_voyage` is no longer refused during
+  exile. Instead it is excluded from the three-choice offer and refresh, random
+  grants (transmutation / crown / stack dragon / ascetic), Chaos Shift, Pandora
+  reroll, operator free pick and Mirror Hex while the player is exiled by a hex.
+  If the player already owned it before the exile, the voyage still works; its
+  teleport bypasses the exile teleport block. The Chinese and English
+  descriptions now state that sailing is not allowed during exile.
+
 ## 26.2-1.49.32 — 2026-12-01
 
 ### Fixed
