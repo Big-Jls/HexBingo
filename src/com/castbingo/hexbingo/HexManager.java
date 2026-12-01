@@ -492,6 +492,11 @@ public final class HexManager {
 
    /** 星际航行固定传送到 y=256，在地狱没有意义：玩家在地狱时不刷出该海克斯。 */
    private static List<Hex> rollOfferFor(ServerPlayer var0, HexGameData var1, int var2, Collection<String> var3) {
+      // 放逐期间不刷出星际航行：在获取阶段排除，而不是使用阶段拒绝
+      if (HexEffects.isEndExiled(var0) && !var3.contains("star_voyage")) {
+         var3 = new ArrayList<>(var3);
+         var3.add("star_voyage");
+      }
       List<Hex> var4 = rollOffer(var1, var0.getUUID(), var2, var3);
       if (var0.level().dimension() == net.minecraft.world.level.Level.NETHER) {
          for (int var5 = 0; var5 < 8 && var4.stream().anyMatch(var6 -> var6.id().equals("star_voyage")); var5++) {
@@ -637,6 +642,11 @@ public final class HexManager {
          HexGameData var3 = HexGameData.get(var2);
          if (var3.mayhem()) {
             UUID var4 = var0.getUUID();
+            if (var1.equals("star_voyage") && HexEffects.isEndExiled(var0)) {
+               var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+               return;
+            }
+
             if (var3.isHexLocked(var4)) {
                var0.sendSystemMessage(Component.translatable("hexbingo.msg.hex_locked").withStyle(ChatFormatting.DARK_GRAY));
                return;
@@ -708,6 +718,10 @@ public final class HexManager {
          }
       }
 
+      if (HexEffects.isEndExiled(var0)) {
+         var3.remove("star_voyage");
+      }
+
       if (var3.isEmpty()) {
          return 0;
       }
@@ -729,6 +743,11 @@ public final class HexManager {
             }
 
             Hex var4 = HexRegistry.byId(var1);
+            if (var1.equals("star_voyage") && HexEffects.isEndExiled(var0)) {
+               var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+               return;
+            }
+
             if (var4 != null && !var1.equals(HexRegistry.ALL_MINE)) {
                if (var3.hexes(var0.getUUID()).contains(var1)) {
                   var0.sendSystemMessage(Component.translatable("hexbingo.msg.hex_pick_owned").withStyle(ChatFormatting.GRAY));
@@ -879,6 +898,11 @@ public final class HexManager {
       MinecraftServer var2 = var0.level().getServer();
       if (var2 != null) {
          HexGameData var3 = HexGameData.get(var2);
+         if (var1.equals("star_voyage") && HexEffects.isEndExiled(var0)) {
+            var0.sendSystemMessage(Component.translatable("hexbingo.msg.exile_no_tp").withStyle(ChatFormatting.RED));
+            return;
+         }
+
          if (var3.mayhem() && MIRROR_OPEN.remove(var0.getUUID())) {
             if (var3.isHexLocked(var0.getUUID())) {
                var0.sendSystemMessage(Component.translatable("hexbingo.msg.hex_locked").withStyle(ChatFormatting.DARK_GRAY));

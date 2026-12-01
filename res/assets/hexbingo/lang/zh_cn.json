@@ -280,7 +280,7 @@
     "hexbingo.hex.nether_start.name":  "地狱无门闯进来",
     "hexbingo.hex.nether_start.desc":  "立即被传送到地狱，并禁用 /tp、/bp 与 /bingo tp；必须活着返回主世界才会解除，在地狱死亡会被送回地狱。",
     "hexbingo.hex.star_voyage.name":  "星际航行",
-    "hexbingo.hex.star_voyage.desc":  "传送到你当前高度上方 256 格并获得一个平台和水桶；必须用水桶安全落地，否则会摔死。成功落地后随机解锁 1 个 Bingo 格子。",
+    "hexbingo.hex.star_voyage.desc":  "传送到你当前高度上方 256 格并获得一个平台和水桶；必须用水桶安全落地，否则会摔死。成功落地后随机解锁 1 个 Bingo 格子。被海克斯放逐期间不允许航行。",
     "hexbingo.hex.swap_tasks.name":  "换位思考",
     "hexbingo.hex.swap_tasks.desc":  "随机交换当前 Bingo 卡片上两个任务的位置。",
     "hexbingo.hex.mushroom_scout.name":  "迅捷斥候",
