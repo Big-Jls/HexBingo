@@ -2,7 +2,7 @@
 
 > 中文: [README.md](README.md)
 
-> **Branch note (1.20.1-forge)**: this branch targets **Minecraft 1.20.1 + Forge 47.x + official Bongo 1.20.1-4.0.5 + LibX 1.20.1-5.0.14**, versions `1.20.1-x.y.z` (currently `1.20.1-1.0.4-beta`). Build with `build-1.20.1.ps1`; it does not depend on ReBongo / NeoForge. The 26.2 version lives on `main`.
+> **Branch note (1.20.1-forge)**: this branch targets **Minecraft 1.20.1 + Forge 47.x + official Bongo 1.20.1-4.0.5 + LibX 1.20.1-5.0.14**, versions `1.20.1-x.y.z` (currently `1.20.1-1.0.5-beta`). Build with `build-1.20.1.ps1`; it does not depend on ReBongo / NeoForge. The 26.2 version lives on `main`.
 >
 > **Beta maintenance policy**: the 1.20.1 version is only fixed for serious bugs; new features and regular fixes go to the 26.2 main line first.
 
@@ -91,7 +91,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Pearl Stock | `pearl_stock` | Gain 8 ender pearls and 2 blaze powder. |
 | Practice Day | `practice_day` | Permanent Haste I. |
 | Breaking Into Hell | `nether_start` | Immediately sent to the Nether; /tp, /bp and /bingo tp are disabled until you return to the Overworld alive. Dying in the Nether sends you back. |
-| Star Voyage | `star_voyage` | Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot. |
+| Star Voyage | `star_voyage` | Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot. Cannot sail while exiled by a hex. |
 | Perspective Swap | `swap_tasks` | Randomly swap the positions of two tasks on the current Bingo card. |
 | Swift Scout | `mushroom_scout` | Random mushrooms (including nether fungi) grow in a 3 block radius around you. |
 | Wormhole | `wormhole` | Instantly teleport to a random spot 1-1000 blocks away. |

@@ -280,7 +280,7 @@
     "hexbingo.hex.nether_start.name":  "Breaking Into Hell",
     "hexbingo.hex.nether_start.desc":  "Immediately sent to the Nether; /tp, /bp and /bingo tp are disabled until you return to the Overworld alive. Dying in the Nether sends you back.",
     "hexbingo.hex.star_voyage.name":  "Star Voyage",
-    "hexbingo.hex.star_voyage.desc":  "Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot.",
+    "hexbingo.hex.star_voyage.desc":  "Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot. Cannot sail while exiled by a hex.",
     "hexbingo.hex.swap_tasks.name":  "Perspective Swap",
     "hexbingo.hex.swap_tasks.desc":  "Randomly swap the positions of two tasks on the current Bingo card.",
     "hexbingo.hex.mushroom_scout.name":  "Swift Scout",
