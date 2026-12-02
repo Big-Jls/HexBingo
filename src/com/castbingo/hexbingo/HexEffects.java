@@ -7115,6 +7115,15 @@ public final class HexEffects {
    public static void onItemToss(ItemTossEvent var0) {
       if (var0.getPlayer() instanceof ServerPlayer var1 && isBoundItem(var0.getEntity().getItem())) {
          ItemStack var2 = var0.getEntity().getItem().copy();
+         // 锁定槽标记由 tickLockedSlots 每 tick 维护；这里回包会与 tick 的补位叠加，导致背包数量持续增长
+         if (isLockMarker(var2)) {
+            var0.getEntity().discard();
+            var0.setCanceled(true);
+            var1.containerMenu.broadcastFullState();
+            sendBoundNoDrop(var1);
+            return;
+         }
+
          // 26.3 的 PREDICTED 掉落可能在取消事件后仍保留实体：先判断能否回包，再显式回收实体，避免“地上一个 + 背包一个”
          if (!hasNamedItem(var1, var2.getHoverName().getString())) {
             var1.getInventory().add(var2);
@@ -7126,7 +7135,7 @@ public final class HexEffects {
                   var1.getInventory().setItem(var3, var2.copy());
                   var1.drop(var4, false, Prediction.SERVER_ONLY);
                   var0.getEntity().discard();
-                  var1.containerMenu.broadcastChanges();
+                  var1.containerMenu.broadcastFullState();
                   var0.setCanceled(true);
                   var1.sendOverlayMessage(
                      Component.translatable("hexbingo.msg.bound_swap", var4.getHoverName()).withStyle(ChatFormatting.GRAY)
@@ -7141,10 +7150,10 @@ public final class HexEffects {
             }
          }
 
-         // 物品已回包（或背包里已有同名绑定物品）：回收掉地上的预测实体，确保只剩背包里那一份
+         // 物品已回包（或背包里已有同名绑定物品）：回收掉地上的预测实体，并强制全量同步，确保客户端只剩一份
          var0.getEntity().discard();
          var0.setCanceled(true);
-         var1.containerMenu.broadcastChanges();
+         var1.containerMenu.broadcastFullState();
          sendBoundNoDrop(var1);
       }
    }

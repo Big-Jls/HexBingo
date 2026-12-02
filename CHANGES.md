@@ -1,6 +1,6 @@
-# Changelog
+﻿# Changelog
 
-## 26.3-1.0.3 — 2026-12-02
+## 26.3-1.0.4 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Bound lock-marker duplication**: lock-slot markers are maintained by `tickLockedSlots`; the toss handler no longer adds a copy for them and forces a full container sync after blocking a bound-item toss.`r`n`r`n## 26.3-1.0.3 — 2026-12-02
 
 ### Fixed
 
@@ -1411,3 +1411,4 @@ Source release for the ReBongo (Bongo NeoForge 26.2 port) line.
 - `assets/hexbingo/sounds/dechi_song.ogg` and `guyongzhe.ogg` are third-party
   recordings and are pending replacement with original audio. They are not
   covered by this project's license.
+

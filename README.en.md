@@ -1,4 +1,4 @@
-# Bingo: Hex Mayhem — Unofficial Bingo Hex Add-on
+﻿# Bingo: Hex Mayhem — Unofficial Bingo Hex Add-on
 
 > 中文: [README.md](README.md)
 
@@ -45,7 +45,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
 2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.0.3.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.3-1.0.4.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -247,7 +247,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.3-1.0.3 `
+.\build.ps1 -Version 26.3-1.0.4 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
@@ -284,3 +284,4 @@ Thanks to summerH8, FoxTwoSour, Crawling_Fish, HikaQ and others for testing this
 ## Changelog
 
 See [CHANGES.md](CHANGES.md) for the full English changelog.
+
