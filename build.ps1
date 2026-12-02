@@ -39,7 +39,7 @@ $loaderJar = Join-Path $MinecraftDir "libraries\net\neoforged\fancymodloader\loa
 if (Test-Path $loaderJar) { $cp.Add($loaderJar) }
 Get-ChildItem (Join-Path $MinecraftDir "libraries") -Recurse -Filter *.jar -ErrorAction SilentlyContinue |
     ForEach-Object {
-        if (($_.FullName -ne $gameJar) -and ($_.FullName -ne $patched) -and ($_.FullName -notmatch '\\26\.[0-9]+([\.\\-])') -and ($_.FullName -notmatch '\\fancymodloader\\loader\\') -and ($_.FullName -notmatch '\\minecraft-server-patched\\') -and ($_.FullName -notmatch '\\minecraft-client-patched\\')) {
+        if (($_.FullName -ne $gameJar) -and ($_.FullName -ne $patched) -and ($_.FullName -notmatch '\\26\.[0-9]+([\.\\-])') -and ($_.FullName -notmatch '\\1\.(20|21)[\.\-]') -and ($_.FullName -notmatch '\\net\\minecraftforge\\') -and ($_.FullName -notmatch '\\net\\minecraft\\(client|server)\\') -and ($_.FullName -notmatch '\\net\\neoforged\\neoforge\\') -and ($_.FullName -notmatch '\\fancymodloader\\loader\\') -and ($_.FullName -notmatch '\\minecraft-server-patched\\') -and ($_.FullName -notmatch '\\minecraft-client-patched\\')) {
             $cp.Add($_.FullName)
         }
     }

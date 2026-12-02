@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-## 26.3-1.0.4 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Bound lock-marker duplication**: lock-slot markers are maintained by `tickLockedSlots`; the toss handler no longer adds a copy for them and forces a full container sync after blocking a bound-item toss.`r`n`r`n## 26.3-1.0.3 — 2026-12-02
+## 26.3-1.0.5 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Crash when killing an Enderman**: Minecraft 26.3 renamed `EnderMan` to `Enderman`. The build classpath also leaked old 1.20.1/Forge jars that hid the rename; `build.ps1` now excludes them so compile-time class names match the 26.3 runtime.`r`n- **Ancient Ruins on uneven ground**: suspicious sand/gravel is now placed only on a supported air block found by `safeGroundY`, so it no longer falls and breaks (and loses its loot) when the player is not standing on flat ground.`r`n`r`n## 26.3-1.0.4 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Bound lock-marker duplication**: lock-slot markers are maintained by `tickLockedSlots`; the toss handler no longer adds a copy for them and forces a full container sync after blocking a bound-item toss.`r`n`r`n## 26.3-1.0.3 — 2026-12-02
 
 ### Fixed
 
@@ -1411,4 +1411,5 @@ Source release for the ReBongo (Bongo NeoForge 26.2 port) line.
 - `assets/hexbingo/sounds/dechi_song.ogg` and `guyongzhe.ogg` are third-party
   recordings and are pending replacement with original audio. They are not
   covered by this project's license.
+
 

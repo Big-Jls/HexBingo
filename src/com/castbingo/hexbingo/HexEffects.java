@@ -125,7 +125,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Shulker;
@@ -4957,12 +4957,15 @@ public final class HexEffects {
          int var5 = 0;
 
          for (int var6 = 0; var6 < var4; var6++) {
-            BlockPos var7 = var0.blockPosition().offset(var2.nextInt(11) - 5, var2.nextInt(3) - 1, var2.nextInt(11) - 5);
-
-            for (int var8 = 0; var8 < 6 && !var1.getBlockState(var7).isAir(); var8++) {
-               var7 = var0.blockPosition().offset(var2.nextInt(11) - 5, var2.nextInt(3) - 1, var2.nextInt(11) - 5);
+            // 不平地时不能再按玩家高度随机取点：悬浮的沙砾/沙子会下落并摔碎，战利品也随之丢失
+            int var7x = var0.blockPosition().getX() + var2.nextInt(11) - 5;
+            int var7z = var0.blockPosition().getZ() + var2.nextInt(11) - 5;
+            int var7y = safeGroundY(var1, var7x, var7z, var0.blockPosition().getY() + 3);
+            if (var7y < 0 || !var1.getBlockState(new BlockPos(var7x, var7y + 1, var7z)).isAir()) {
+               continue;
             }
 
+            BlockPos var7 = new BlockPos(var7x, var7y, var7z);
             Block var9 = var2.nextBoolean() ? Blocks.SUSPICIOUS_GRAVEL : Blocks.SUSPICIOUS_SAND;
             if (var1.setBlockAndUpdate(var7, var9.defaultBlockState()) && var1.getBlockEntity(var7) instanceof BrushableBlockEntity var10) {
                ResourceKey<LootTable> var11 = ResourceKey.create(
@@ -7998,7 +8001,7 @@ public final class HexEffects {
             }
          }
 
-         if (var0.getEntity() instanceof EnderMan && hasHex(var20, "ender_slayer")) {
+         if (var0.getEntity() instanceof Enderman && hasHex(var20, "ender_slayer")) {
             enderSlayerDrop(var20, var0, var2);
          }
 
