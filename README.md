@@ -13,13 +13,13 @@
 
 ## 简介
 
-为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.2 移植版）增加 **150 个海克斯强化**：55 银色 / 55 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
+为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.3 移植版）增加 **150 个海克斯强化**：55 银色 / 55 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
 
 ## 玩法
 
 - 对局中会发放海克斯三选一，选择后立即生效。
 - 三选一候选与刷新会排除队友已拥有、以及已被队友抽到但尚未选择的 3 个候选；质变、质变混沌、潘多拉、自由选择、镜像复制等直接获取允许重复。
-- 默认节奏（可在 `config/hexbingo-common.toml` 调整）：
+- 默认节奏（可在 `config/hexbingo-local.toml` 调整）：
   - 第 1 个：完成第一个任务时（可改为完成第一条 Bingo 线时）
   - 第 2 个：开局 5 分钟
   - 第 3 个：开局 10 分钟
@@ -33,19 +33,19 @@
 
 | 依赖 | 版本 |
 |---|---|
-| Minecraft | 26.2 |
-| NeoForge | 26.2.0.93 或更高 |
+| Minecraft | 26.3 |
+| NeoForge | 26.3.0.118 或更高 |
 | Java | 25 |
-| ReBongo（`modId = bongo`） | 26.2-1.0.0-port.4 或更高 |
-| LibX | 26.2-8.0.0（官方版） |
+| ReBongo（`modId = bongo`） | 26.3-1.0.0-port.1 或更高 |
+| LibX | 26.3-9.0.0（官方版） |
 
 ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 安装
 
-1. 安装 NeoForge 26.2.0.93+ 与官方 LibX 26.2-8.0.0。
-2. 安装 ReBongo（`ReBongo-26.2-1.0.0-port.12.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.2-1.49.33.jar` 放入客户端与服务端的 `mods`。
+1. 安装 NeoForge 26.3.0.118+ 与官方 LibX 26.3-9.0.0。
+2. 安装 ReBongo（`ReBongo-26.3-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
+3. 把 `HexBingo-26.3-1.0.0.jar` 放入客户端与服务端的 `mods`。
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -247,22 +247,23 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 构建
 
-需要 JDK 25、NeoForge 26.2.0.93 安装、官方 LibX 与已构建的 ReBongo jar：
+需要 JDK 25、NeoForge 26.3.0.118 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.2-1.49.33 `
+.\build.ps1 -Version 26.3-1.0.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
-  -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
-  -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `
-  -BongoJar ".\..\rebongo\dist\ReBongo-26.2-1.0.0-port.13.jar"
+  -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
+  -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
+  -BongoJar ".\..\rebongo\dist\ReBongo-26.3-1.0.0-port.1.jar"
 ```
 
 产物：`dist/HexBingo-<version>.jar`。
 
 ## 版本规则
 
-- 修 bug：第三级 +1（`1.33.1`、`1.33.2`…）
-- 新增海克斯：第二级 +1（`1.35.0`）
+- 修 bug：第三级 +1（`26.3-1.0.0`、`26.3-1.0.1`…）
+- 新增海克斯：第二级 +1（`26.3-1.1.0`）
+- 前缀（如 `26.3`）对应 Minecraft / NeoForge / ReBongo 版本线，不单独递增
 
 ## 许可与致谢
 

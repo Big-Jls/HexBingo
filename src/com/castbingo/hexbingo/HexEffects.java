@@ -160,6 +160,7 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -193,7 +194,11 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.scores.PlayerTeam;
@@ -217,7 +222,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import io.github.noeppi_noeppi.mods.bongo.data.TeamBackpack;
+import net.minecraft.util.Prediction;
 
 /**
  * 海克斯效果实现集合。
@@ -2305,7 +2311,7 @@ public final class HexEffects {
 
    private static void giveTeamItem(Team var0, ServerPlayer var1, Item var2, int var3) {
       ItemStack var4 = new ItemStack(var2, var3);
-      IItemHandlerModifiable var5 = var0.getBackPack();
+      TeamBackpack var5 = var0.getBackPack();
 
       for (int var6 = 0; var6 < var5.getSlots(); var6++) {
          if (var5.getStackInSlot(var6).isEmpty()) {
@@ -3526,7 +3532,7 @@ public final class HexEffects {
             var3.setCustomName(Component.literal("旅行青蛙"));
             var3.setCustomNameVisible(true);
             var3.setPersistenceRequired();
-            var3.setInvulnerable(true);
+            var3.setPermanentlyInvulnerable(true);
             var1.addFreshEntity(var3);
             // 登记为召唤物：重抽海克斯 / 死亡清理时一并回收，避免永久无敌青蛙残留
             SUMMONED_PETS.computeIfAbsent(var0.getUUID(), var6 -> new ArrayList<>()).add(var3);
@@ -3582,7 +3588,7 @@ public final class HexEffects {
                var4 = new TagKey[]{
                   StructureTags.ON_TREASURE_MAPS,
                   StructureTags.EYE_OF_ENDER_LOCATED,
-                  StructureTags.ON_WOODLAND_EXPLORER_MAPS,
+                  StructureTags.ON_WOODLAND_MANSION_MAPS,
                   StructureTags.VILLAGE,
                   ANCIENT_CITY,
                   PILLAGER_OUTPOST,
@@ -3986,7 +3992,7 @@ public final class HexEffects {
             var1.setCustomName(Component.literal("乌鸦嘴"));
             var1.setCustomNameVisible(true);
             var1.setPersistenceRequired();
-            var1.setInvulnerable(true);
+            var1.setPermanentlyInvulnerable(true);
             setVariant(var1, Parrot.class, "DATA_VARIANT_ID", Variant.GRAY.getId());
             var2.addFreshEntity(var1);
             // 登记召唤物，让鹦鹉真正留在世界里（之前同 tick discard 导致玩家永远看不到它）
@@ -4116,7 +4122,7 @@ public final class HexEffects {
                ServerPlayer var16 = (ServerPlayer)var2.get(var11 % var2.size());
                ItemStack var8 = var14.copy();
                if (!var16.getInventory().add(var8)) {
-                  var16.drop(var8, false);
+                  var16.drop(var8, false, Prediction.SERVER_ONLY);
                }
 
                var11++;
@@ -5432,7 +5438,7 @@ public final class HexEffects {
             var3.setPos(var0.getX() + var4.nextDouble() * 2.0 - 1.0, var0.getY(), var0.getZ() + var4.nextDouble() * 2.0 - 1.0);
             var3.setTame(true, true);
             var3.setOwner(var0);
-            var3.setInvulnerable(true);
+            var3.setPermanentlyInvulnerable(true);
             var3.setPersistenceRequired();
             var3.setCustomName(Component.literal("无敌小宠物"));
             var3.setCustomNameVisible(true);
@@ -5518,7 +5524,7 @@ public final class HexEffects {
          var2.teleportTo((ServerLevel)var0.level(), var0.getX(), var0.getY(), var0.getZ(), Set.of(), var0.getYRot(), var0.getXRot(), false);
       } else {
          // 兜底维持无敌状态，避免被绕过无敌的伤害击杀
-         var2.setInvulnerable(true);
+         var2.setPermanentlyInvulnerable(true);
          if (var2.getHealth() < var2.getMaxHealth()) {
             var2.setHealth(var2.getMaxHealth());
          }
@@ -5704,7 +5710,7 @@ public final class HexEffects {
       if (var4.getType() == Type.BLOCK) {
          Vec3 var5 = var4.getLocation().subtract(var0.position()).normalize();
          var0.setDeltaMovement(var5.x * 2.0, var5.y * 2.0 + 0.4, var5.z * 2.0);
-         var0.hurtMarked = true;
+         var0.syncVelocity = true;
          HOOK_COOLDOWN.put(var0.getUUID(), var1 + skillCooldown(var0, 5000L));
          var0.sendSystemMessage(Component.translatable("hexbingo.hook.success").withStyle(ChatFormatting.AQUA));
       } else {
@@ -6072,7 +6078,9 @@ public final class HexEffects {
          boolean var10 = !var6.isEmpty()
             && (var5.isEmpty() || ItemStack.isSameItemSameComponents(var5, var6) && var5.getCount() + var6.getCount() <= var5.getMaxStackSize());
          if (var10 && var1.litTime <= 0 && !var4.isEmpty()) {
-            int var11 = var2.fuelValues().burnDuration(var4);
+            // 26.3 移除 FuelValues，燃料燃烧时间改为物品的 cooking_fuel 数据组件
+            LootContext var30 = new LootContext.Builder(new LootParams.Builder(var2).create(LootContextParamSets.EMPTY)).create(Optional.empty());
+            int var11 = ResolvableInt.getFromItem(var4, DataComponents.COOKING_FUEL, CookingFuel::burnTime, var30, 0);
             if (var11 > 0) {
                ItemStackTemplate var12 = var4.getItem().getCraftingRemainder();
                var1.litTime = var11;
@@ -6976,13 +6984,13 @@ public final class HexEffects {
 
       if (var41 != null) {
          for (ItemStack var26 : var34) {
-            var41.drop(var26, false);
+            var41.drop(var26, false, Prediction.SERVER_ONLY);
          }
       }
 
       if (var42 != null) {
          for (ItemStack var39 : var35) {
-            var42.drop(var39, false);
+            var42.drop(var39, false, Prediction.SERVER_ONLY);
          }
       }
 
@@ -7072,7 +7080,7 @@ public final class HexEffects {
             if (var3 >= 0) {
                ItemStack var4 = var1.getInventory().getItem(var3).copy();
                var1.getInventory().setItem(var3, var2.copy());
-               var1.drop(var4, false);
+               var1.drop(var4, false, Prediction.SERVER_ONLY);
                var1.containerMenu.broadcastChanges();
                var0.setCanceled(true);
                var1.sendOverlayMessage(
@@ -7276,7 +7284,7 @@ public final class HexEffects {
             var4.setYHeadRot(var0.getYHeadRot());
             var4.setNoAi(true);
             var4.setNoGravity(true);
-            var4.setInvulnerable(true);
+            var4.setPermanentlyInvulnerable(true);
             var4.setSilent(true);
             var4.setPersistenceRequired();
             var4.noPhysics = true;
@@ -7425,7 +7433,7 @@ public final class HexEffects {
                   if (var8 >= 0) {
                      var0.getInventory().setItem(var8, var7);
                   } else {
-                     var0.drop(var7, false);
+                     var0.drop(var7, false, Prediction.SERVER_ONLY);
                   }
                }
 
@@ -7904,7 +7912,7 @@ public final class HexEffects {
          if (var11 != null) {
             for (ItemEntity var13 : new ArrayList<>(var0.getDrops())) {
                if (!var11.getInventory().add(var13.getItem())) {
-                  var11.drop(var13.getItem(), false);
+                  var11.drop(var13.getItem(), false, Prediction.SERVER_ONLY);
                }
             }
 
@@ -8343,7 +8351,7 @@ public final class HexEffects {
          ServerClockManager var2 = var1.clockManager();
          Registry<WorldClock> var3 = var1.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK);
          Holder<WorldClock> var4 = var3.getOrThrow(WorldClocks.OVERWORLD);
-         long var5 = var2.getTotalTicks(var4);
+         long var5 = var2.getInstance(var4).totalTicks();
          long var6 = var5 - var5 % 24000L;
          long var7 = var5 % 24000L;
          long var8 = var7 < 13000L ? var6 + 18000L : var6 + 1000L;
@@ -9070,7 +9078,7 @@ public final class HexEffects {
 
       var4.setPos(var1.getX() + 0.5, var1.getY() + 1.15, var1.getZ() + 0.5);
       var4.setNoGravity(true);
-      var4.setInvulnerable(true);
+      var4.setPermanentlyInvulnerable(true);
       var4.setSilent(true);
       // 用 NBT 初始化朝向/穿透/背景，避免反射设置 billboard 不生效
       CompoundTag var5 = new CompoundTag();
@@ -9273,7 +9281,7 @@ public final class HexEffects {
       var2.getGoalSelector().removeAllGoals(goal -> true);
       stripPhantomTargetGoals(var2);
       var2.setSilent(true);
-      var2.setInvulnerable(true);
+      var2.setPermanentlyInvulnerable(true);
       var2.setPersistenceRequired();
       var2.setNoGravity(true);
       var2.noPhysics = true;
@@ -10271,10 +10279,10 @@ public final class HexEffects {
       Vec3 var3 = var0.getDeltaMovement();
       if (var2 != null && var2.forward()) {
          var0.setDeltaMovement(var3.x, Math.max(var3.y, 0.2), var3.z);
-         var0.hurtMarked = true;
+         var0.syncVelocity = true;
       } else if (var3.y < 0.0) {
          var0.setDeltaMovement(var3.x, 0.0, var3.z);
-         var0.hurtMarked = true;
+         var0.syncVelocity = true;
       }
 
       var0.resetFallDistance();
@@ -10308,7 +10316,7 @@ public final class HexEffects {
                   var3.setNoPickUpDelay();
                } else {
                   var3.setDeltaMovement(var4.normalize().scale(Math.min(0.35, 0.1 + var5 * 0.015)));
-                  var3.hurtMarked = true;
+                  var3.syncVelocity = true;
                   var3.setNoPickUpDelay();
                }
             }
@@ -10436,7 +10444,7 @@ public final class HexEffects {
       }
 
       if (var1 != null) {
-         IItemHandlerModifiable var6 = var1.getBackPack();
+         TeamBackpack var6 = var1.getBackPack();
          for (int var7 = 0; var7 < var6.getSlots(); var7++) {
             ItemStack var8 = var6.getStackInSlot(var7);
             if (swordFlyCandidate(var8) && swordFlyTier(var8.getItem()) < var3) {
@@ -10603,7 +10611,7 @@ public final class HexEffects {
          if (var6 != null) {
             var6.setPos(var0.getX(), var0.getY() + 0.08, var0.getZ());
             var6.setNoGravity(true);
-            var6.setInvulnerable(true);
+            var6.setPermanentlyInvulnerable(true);
             var6.setSilent(true);
             // 剑要横躺在脚下：Display 的 FIXED 朝向取实体 yaw/pitch，俯仰 90° 让剑身放平并指向玩家正面
             var6.setXRot(90.0F);
@@ -11444,7 +11452,7 @@ public final class HexEffects {
             var3.setYHeadRot(var0.getYHeadRot());
             var3.setResting(false);
             var3.setNoGravity(true);
-            var3.setInvulnerable(true);
+            var3.setPermanentlyInvulnerable(true);
             var3.setPersistenceRequired();
             var3.noPhysics = true;
             // 缩到约 0.4 格，贴在玩家脚边，避免第一人称时糊在镜头上
@@ -11667,7 +11675,7 @@ public final class HexEffects {
                var0.teleportTo(var5.x, var5.y, var5.z);
             }
 
-            var0.hurtMarked = true;
+            var0.syncVelocity = true;
          } else {
             // 目标：按施放者的 WASD 输入与朝向移动
             Input var10 = var8.getLastClientInput();
@@ -11696,7 +11704,7 @@ public final class HexEffects {
                var0.setDeltaMovement(0.0, var0.getDeltaMovement().y, 0.0);
             }
 
-            var0.hurtMarked = true;
+            var0.syncVelocity = true;
          }
       }
    }
@@ -11812,7 +11820,7 @@ public final class HexEffects {
          return false;
       }
 
-      ItemStack var6 = var5.get().getIcon().create();
+      ItemStack var6 = var5.get().icon().create();
       ServerPlayer var7 = var0.getPlayer();
       if (var6.isEmpty() || !hasHexGrantedItem(var7, var6.getItem())) {
          return false;
@@ -11934,7 +11942,7 @@ public final class HexEffects {
                            var13.setPos(var10.getX() + 0.5, var10.getY() + 0.5, var10.getZ() + 0.5);
                            var13.setNoAi(true);
                            var13.setSilent(true);
-                           var13.setInvulnerable(true);
+                           var13.setPermanentlyInvulnerable(true);
                            var13.setInvisible(true);
                            var13.setGlowingTag(true);
                            var13.noPhysics = true;

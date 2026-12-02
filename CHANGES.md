@@ -1,5 +1,21 @@
 # Changelog
 
+## 26.3-1.0.0 — 2026-12-02
+
+### Changed
+
+- Ported to Minecraft 26.3, NeoForge 26.3.0.118 and LibX 26.3-9.0.0. All 150
+  hex augments are unchanged (55 silver / 55 gold / 40 prismatic).
+- Config type moved from `COMMON` to `LOCAL` (FancyModLoader 12.0.17); the file
+  is now `config/hexbingo-local.toml`. Existing `hexbingo-common.toml` values
+  should be copied over.
+- Adapted removed 26.3 APIs: `TeamBackpack` replaces `IItemHandlerModifiable`,
+  `ServerPlayer.drop` takes a `Prediction`, `DisplayInfo.icon()`, the
+  `cooking_fuel` data component replaces `FuelValues`, `ClockInstance.totalTicks`,
+  `syncVelocity` replaces `hurtMarked`, `setPermanentlyInvulnerable` replaces
+  `setInvulnerable`, `ON_WOODLAND_MANSION_MAPS`, and SDL `InputConstants` key
+  codes for the K/V/T/R/G hotkeys.
+
 ## 26.2-1.49.33 — 2026-12-01
 
 ### Changed

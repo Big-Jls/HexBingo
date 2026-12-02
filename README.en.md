@@ -13,13 +13,13 @@
 
 ## What is this
 
-An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.2 port of Bongo) that adds **150 hex augments**: 55 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
+An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **150 hex augments**: 55 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
 
 ## Gameplay
 
 - During a match you are offered three hexes and pick one; it takes effect immediately.
 - Three-choice offers and refreshes exclude hexes already owned by a teammate and the three candidates already offered to a teammate (even before they pick). Direct grants (Ascension, Chaos Shift, Pandora, free pick, Mirror Hex) may duplicate a teammate's hex.
-- Default timing (adjustable in `config/hexbingo-common.toml`):
+- Default timing (adjustable in `config/hexbingo-local.toml`):
   - 1st: when you complete your first task (can be changed to the first completed Bingo line)
   - 2nd: 5 minutes into the match
   - 3rd: 10 minutes into the match
@@ -33,19 +33,19 @@ An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.2 p
 
 | Dependency | Version |
 |---|---|
-| Minecraft | 26.2 |
-| NeoForge | 26.2.0.93 or newer |
+| Minecraft | 26.3 |
+| NeoForge | 26.3.0.118 or newer |
 | Java | 25 |
-| ReBongo (`modId = bongo`) | 26.2-1.0.0-port.4 or newer |
-| LibX | 26.2-8.0.0 (official release) |
+| ReBongo (`modId = bongo`) | 26.3-1.0.0-port.1 or newer |
+| LibX | 26.3-9.0.0 (official release) |
 
 ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Installation
 
-1. Install NeoForge 26.2.0.93+ and official LibX 26.2-8.0.0.
-2. Install ReBongo (`ReBongo-26.2-1.0.0-port.12.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.2-1.49.33.jar` into the client and server `mods` folders.
+1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
+2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
+3. Put `HexBingo-26.3-1.0.0.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -244,22 +244,23 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Building
 
-Requires JDK 25, a NeoForge 26.2.0.93 installation, official LibX and a built ReBongo jar:
+Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.2-1.49.33 `
+.\build.ps1 -Version 26.3-1.0.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
-  -NeoForgeVersion "26.2-NeoForge_26.2.0.93" `
-  -LibXJar "D:\minecraft\.minecraft\versions\26.2-NeoForge_26.2.0.93\mods\LibX-26.2-8.0.0.jar" `
-  -BongoJar ".\..\rebongo\dist\ReBongo-26.2-1.0.0-port.13.jar"
+  -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
+  -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
+  -BongoJar ".\..\rebongo\dist\ReBongo-26.3-1.0.0-port.1.jar"
 ```
 
 Output: `dist/HexBingo-<version>.jar`.
 
 ## Version rules
 
-- Bug fixes: increment the third number (`1.33.1`, `1.33.2`, ...)
-- New hexes: increment the second number (`1.35.0`)
+- Bug fixes: increment the third number (`26.3-1.0.0`, `26.3-1.0.1`, ...)
+- New hexes: increment the second number (`26.3-1.1.0`)
+- The prefix (e.g. `26.3`) follows the Minecraft / NeoForge / ReBongo line and is not bumped on its own
 
 ## License and credits
 

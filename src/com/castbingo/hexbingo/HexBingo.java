@@ -55,7 +55,7 @@ public final class HexBingo {
 
    public HexBingo(ModContainer var1) {
       IEventBus var2 = var1.getEventBus();
-      var1.registerConfig(Type.COMMON, HexConfig.SPEC);
+      var1.registerConfig(Type.LOCAL, HexConfig.SPEC);
       HexRegistry.init();
       TaskTypes.registerType(EnchantTaskType.INSTANCE);
       HexMenus.REGISTER.register(var2);

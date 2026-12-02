@@ -11,6 +11,7 @@ import com.castbingo.hexbingo.network.HexMidasPayload;
 import com.castbingo.hexbingo.network.HexRosterRequestPayload;
 import com.castbingo.hexbingo.network.HexSpiderTogglePayload;
 import com.castbingo.hexbingo.network.HexSwordFlyTogglePayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping.Category;
@@ -21,11 +22,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public final class HexKeys {
-   public static final KeyMapping ROSTER = new KeyMapping("hexbingo.key.roster", 75, Category.MISC);
-   public static final KeyMapping SPIDER_TOGGLE = new KeyMapping("hexbingo.key.spider_toggle", 86, Category.MISC);
-   public static final KeyMapping MAGNET_TOGGLE = new KeyMapping("hexbingo.key.magnet_toggle", 84, Category.MISC);
-   public static final KeyMapping SWORD_FLY_TOGGLE = new KeyMapping("hexbingo.key.sword_fly_toggle", 82, Category.MISC);
-   public static final KeyMapping MIDAS = new KeyMapping("hexbingo.key.midas", 71, Category.MISC);
+   // 26.3 输入从 GLFW 换成 SDL，GLFW 键码不再有效，统一改用 InputConstants 常量
+   public static final KeyMapping ROSTER = new KeyMapping("hexbingo.key.roster", InputConstants.KEY_K, Category.MISC);
+   public static final KeyMapping SPIDER_TOGGLE = new KeyMapping("hexbingo.key.spider_toggle", InputConstants.KEY_V, Category.MISC);
+   public static final KeyMapping MAGNET_TOGGLE = new KeyMapping("hexbingo.key.magnet_toggle", InputConstants.KEY_T, Category.MISC);
+   public static final KeyMapping SWORD_FLY_TOGGLE = new KeyMapping("hexbingo.key.sword_fly_toggle", InputConstants.KEY_R, Category.MISC);
+   public static final KeyMapping MIDAS = new KeyMapping("hexbingo.key.midas", InputConstants.KEY_G, Category.MISC);
 
    public static void register(RegisterKeyMappingsEvent var0) {
       var0.register(ROSTER);

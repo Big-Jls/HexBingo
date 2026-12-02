@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/Big-Jls/bingohex/issues"
 
 [[mods]]
 modId = "hexbingo"
-version = "26.2-1.49.33"
+version = "26.3-1.0.0"
 displayName = "Bingo: Hex Mayhem (Unofficial Addon)"
 displayURL = "https://github.com/Big-Jls/bingohex"
 authors = "Big_Jls, DeepSeek-v4.1-Flash-1017"
@@ -19,28 +19,28 @@ Source: https://github.com/Big-Jls/bingohex
 [[dependencies.hexbingo]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.2.0,)"
+versionRange = "[26.3.0,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.hexbingo]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.2,)"
+versionRange = "[26.3,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.hexbingo]]
 modId = "bongo"
 type = "required"
-versionRange = "[26.2-1.0.0-port.4,)"
+versionRange = "[26.3-1.0.0-port.1,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.hexbingo]]
 modId = "libx"
 type = "required"
-versionRange = "[26.2-8.0.0,)"
+versionRange = "[26.3-9.0.0,)"
 ordering = "NONE"
 side = "BOTH"
 
