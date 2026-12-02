@@ -7,6 +7,7 @@ package com.castbingo.hexbingo.client;
 
 import com.castbingo.hexbingo.network.HexTaskListPayload;
 import com.castbingo.hexbingo.network.HexTaskPickPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.noeppi_noeppi.mods.bongo.Bingo;
 import io.github.noeppi_noeppi.mods.bongo.data.Team;
 import io.github.noeppi_noeppi.mods.bongo.render.RenderOverlay;
@@ -235,7 +236,7 @@ public class HexTaskScreen extends Screen {
    }
 
    public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      if (var1.button() == 0) {
+      if (var1.button() == InputConstants.MOUSE_BUTTON_LEFT) {
          Bingo var3 = this.bingo();
          if (var3 != null && var3.active() && var3.tasks().size() >= 25) {
             int var4 = this.slotAt(var1.x(), var1.y());

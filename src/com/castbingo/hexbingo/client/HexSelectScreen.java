@@ -9,6 +9,7 @@ import com.castbingo.hexbingo.Hex;
 import com.castbingo.hexbingo.HexColor;
 import com.castbingo.hexbingo.network.HexRefreshPayload;
 import com.castbingo.hexbingo.network.HexSelectPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -138,7 +139,7 @@ public class HexSelectScreen extends Screen {
    }
 
    public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      if (var1.button() == 0) {
+      if (var1.button() == InputConstants.MOUSE_BUTTON_LEFT) {
          int var3 = this.hoveredCard(var1.x(), var1.y());
          if (var3 >= 0) {
             this.selected = var3;

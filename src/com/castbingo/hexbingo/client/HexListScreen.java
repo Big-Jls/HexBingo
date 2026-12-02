@@ -8,6 +8,7 @@ package com.castbingo.hexbingo.client;
 import com.castbingo.hexbingo.Hex;
 import com.castbingo.hexbingo.network.HexMirrorPickPayload;
 import com.castbingo.hexbingo.network.HexPickPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -128,7 +129,7 @@ public class HexListScreen extends Screen {
    }
 
    public boolean mouseClicked(MouseButtonEvent var1, boolean var2) {
-      if (var1.button() == 0) {
+      if (var1.button() == InputConstants.MOUSE_BUTTON_LEFT) {
          int var3 = this.hoveredRow(var1.x(), var1.y(), 24, this.width - 48, this.height - 44);
          if (var3 >= 0) {
             this.selected = var3;

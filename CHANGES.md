@@ -1,5 +1,14 @@
 # Changelog
 
+## 26.3-1.0.2 — 2026-12-02
+
+### Fixed
+
+- **Left-click selection in custom screens**: Minecraft 26.3 switched mouse buttons
+  from GLFW (left = 0) to SDL (left = 1). The hex pick screen, task pick screen and
+  hex list screen still compared `button() == 0`, so left-click did nothing. They
+  now use `InputConstants.MOUSE_BUTTON_LEFT`.
+
 ## 26.3-1.0.1 — 2026-12-02
 
 ### Fixed
