@@ -45,7 +45,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.3.0.118+ 与官方 LibX 26.3-9.0.0。
 2. 安装 ReBongo（`ReBongo-26.3-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.3-1.0.2.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.3-1.0.3.jar` 放入客户端与服务端的 `mods`。
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -250,7 +250,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 需要 JDK 25、NeoForge 26.3.0.118 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.3-1.0.2 `
+.\build.ps1 -Version 26.3-1.0.3 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `

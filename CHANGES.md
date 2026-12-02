@@ -1,5 +1,14 @@
 # Changelog
 
+## 26.3-1.0.3 — 2026-12-02
+
+### Fixed
+
+- **Bound-item duplication when pressing Q in the inventory**: the toss handler
+  added a copy back to the inventory while the predicted drop entity could remain
+  in the world. The entity is now explicitly discarded, and the copy is only added
+  when no other bound item with the same name is already in the inventory.
+
 ## 26.3-1.0.2 — 2026-12-02
 
 ### Fixed

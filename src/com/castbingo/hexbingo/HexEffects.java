@@ -7115,28 +7115,34 @@ public final class HexEffects {
    public static void onItemToss(ItemTossEvent var0) {
       if (var0.getPlayer() instanceof ServerPlayer var1 && isBoundItem(var0.getEntity().getItem())) {
          ItemStack var2 = var0.getEntity().getItem().copy();
-         var1.getInventory().add(var2);
-         if (!var2.isEmpty()) {
-            // 背包放不下：用绑定物品替换第一个非绑定槽位，被替换的物品直接丢到脚下
-            int var3 = firstReplaceableSlot(var1);
-            if (var3 >= 0) {
-               ItemStack var4 = var1.getInventory().getItem(var3).copy();
-               var1.getInventory().setItem(var3, var2.copy());
-               var1.drop(var4, false, Prediction.SERVER_ONLY);
-               var1.containerMenu.broadcastChanges();
-               var0.setCanceled(true);
-               var1.sendOverlayMessage(
-                  Component.translatable("hexbingo.msg.bound_swap", var4.getHoverName()).withStyle(ChatFormatting.GRAY)
-               );
+         // 26.3 的 PREDICTED 掉落可能在取消事件后仍保留实体：先判断能否回包，再显式回收实体，避免“地上一个 + 背包一个”
+         if (!hasNamedItem(var1, var2.getHoverName().getString())) {
+            var1.getInventory().add(var2);
+            if (!var2.isEmpty()) {
+               // 背包放不下：用绑定物品替换第一个非绑定槽位，被替换的物品直接丢到脚下
+               int var3 = firstReplaceableSlot(var1);
+               if (var3 >= 0) {
+                  ItemStack var4 = var1.getInventory().getItem(var3).copy();
+                  var1.getInventory().setItem(var3, var2.copy());
+                  var1.drop(var4, false, Prediction.SERVER_ONLY);
+                  var0.getEntity().discard();
+                  var1.containerMenu.broadcastChanges();
+                  var0.setCanceled(true);
+                  var1.sendOverlayMessage(
+                     Component.translatable("hexbingo.msg.bound_swap", var4.getHoverName()).withStyle(ChatFormatting.GRAY)
+                  );
+                  return;
+               }
+
+               // 所有槽位都是绑定物品：剩余部分留在原物品实体上并允许正常落地，避免被删除
+               var0.getEntity().setItem(var2);
+               var1.sendOverlayMessage(Component.translatable("hexbingo.msg.bound_no_space").withStyle(ChatFormatting.RED));
                return;
             }
-
-            // 所有槽位都是绑定物品：剩余部分留在原物品实体上并允许正常落地，避免被删除
-            var0.getEntity().setItem(var2);
-            var1.sendOverlayMessage(Component.translatable("hexbingo.msg.bound_no_space").withStyle(ChatFormatting.RED));
-            return;
          }
 
+         // 物品已回包（或背包里已有同名绑定物品）：回收掉地上的预测实体，确保只剩背包里那一份
+         var0.getEntity().discard();
          var0.setCanceled(true);
          var1.containerMenu.broadcastChanges();
          sendBoundNoDrop(var1);
