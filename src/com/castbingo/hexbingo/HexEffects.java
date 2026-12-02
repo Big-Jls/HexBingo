@@ -191,6 +191,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -3636,25 +3637,66 @@ public final class HexEffects {
                var8 -= var6[var12];
                BlockPos var20 = var3.findNearestMapStructure(var4[var12], var0.blockPosition(), 100, false);
                if (var20 != null) {
-                  return structureMap(var3, var20.getX(), var20.getZ(), var5[var12]);
+                  return structureMap(var3, var20.getX(), var20.getZ(), var5[var12], structureDecoration(var3, var4[var12], var20));
                }
             }
 
             BlockPos var21 = generateStructureAt(var3, var0, var7, 200);
-            return var21 == null ? null : structureMap(var3, var21.getX(), var21.getZ(), var2 ? "地狱堡垒地图" : "村庄地图");
+            return var21 == null
+               ? null
+               : structureMap(var3, var21.getX(), var21.getZ(), var2 ? "地狱堡垒地图" : "村庄地图", var2 ? MapDecorationTypes.RED_X : villageDecoration(var3, var21));
          }
       }
    }
 
-   private static ItemStack structureMap(ServerLevel var0, int var1, int var2, String var3) {
-      ItemStack var4 = MapItem.create(var0, var1, var2, (byte)1, true, true);
-      var4.set(DataComponents.CUSTOM_NAME, Component.literal(var3));
+   private static ItemStack structureMap(ServerLevel var0, int var1, int var2, String var3, Holder<MapDecorationType> var4) {
+      ItemStack var5 = MapItem.create(var0, var1, var2, (byte)1, true, true);
+      var5.set(DataComponents.CUSTOM_NAME, Component.literal(var3));
       // 未加载区块的 getHeight 会返回世界最低点：先加载区块再取高度
       var0.getChunk(var1 >> 4, var2 >> 4);
       MapItemSavedData.addTargetDecoration(
-         var4, new BlockPos(var1, var0.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, var1, var2), var2), "+", MapDecorationTypes.RED_X
+         var5, new BlockPos(var1, var0.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, var1, var2), var2), "+", var4
       );
-      return var4;
+      return var5;
+   }
+
+   // 26.3 为各类结构提供了专用地图图标：旅行青蛙按目标结构选择，找不到专用图标的仍用红叉
+   private static Holder<MapDecorationType> structureDecoration(ServerLevel var0, TagKey<Structure> var1, BlockPos var2) {
+      if (var1 == StructureTags.ON_TREASURE_MAPS) {
+         return MapDecorationTypes.RED_X;
+      } else if (var1 == StructureTags.EYE_OF_ENDER_LOCATED) {
+         return MapDecorationTypes.TARGET_X;
+      } else if (var1 == StructureTags.ON_WOODLAND_MANSION_MAPS) {
+         return MapDecorationTypes.WOODLAND_MANSION;
+      } else if (var1 == StructureTags.VILLAGE) {
+         return villageDecoration(var0, var2);
+      } else if (var1 == ANCIENT_CITY) {
+         return MapDecorationTypes.ANCIENT_CITY;
+      } else if (var1 == DESERT_PYRAMID) {
+         return MapDecorationTypes.DESERT_PYRAMID;
+      } else if (var1 == JUNGLE_PYRAMID) {
+         return MapDecorationTypes.JUNGLE_TEMPLE;
+      } else {
+         // 前哨站、堡垒、要塞、废弃地狱门在 26.3 没有专用地图图标
+         return MapDecorationTypes.RED_X;
+      }
+   }
+
+   private static Holder<MapDecorationType> villageDecoration(ServerLevel var0, BlockPos var1) {
+      var0.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+      int var2 = var0.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, var1.getX(), var1.getZ());
+      Holder<Biome> var3 = var0.getBiome(new BlockPos(var1.getX(), var2, var1.getZ()));
+      if (var3.is(Biomes.DESERT)) {
+         return MapDecorationTypes.DESERT_VILLAGE;
+      } else if (var3.is(Biomes.SAVANNA) || var3.is(Biomes.SAVANNA_PLATEAU) || var3.is(Biomes.WINDSWEPT_SAVANNA)) {
+         return MapDecorationTypes.SAVANNA_VILLAGE;
+      } else if (var3.is(Biomes.SNOWY_PLAINS) || var3.is(Biomes.SNOWY_TAIGA) || var3.is(Biomes.ICE_SPIKES)) {
+         return MapDecorationTypes.SNOWY_VILLAGE;
+      } else if (var3.is(Biomes.TAIGA) || var3.is(Biomes.OLD_GROWTH_PINE_TAIGA) || var3.is(Biomes.OLD_GROWTH_SPRUCE_TAIGA)) {
+         return MapDecorationTypes.TAIGA_VILLAGE;
+      } else {
+         return MapDecorationTypes.PLAINS_VILLAGE;
+      }
    }
 
    private static void amnesia(ServerPlayer var0) {

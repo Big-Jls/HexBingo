@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.3-1.0.1 — 2026-12-02
+
+### Fixed
+
+- **Travel Frog structure maps**: the map now uses the structure-specific 26.3
+  map icons instead of a red X. Woodland mansion, ancient city, desert pyramid,
+  jungle temple and all five village types (desert / plains / savanna / snowy /
+  taiga) are mapped to their own `MapDecorationType`; structures without a
+  dedicated icon (buried treasure, stronghold, pillager outpost, nether
+  structures) keep the red X.
+
 ## 26.3-1.0.0 — 2026-12-02
 
 ### Changed
