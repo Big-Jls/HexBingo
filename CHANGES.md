@@ -1,6 +1,42 @@
 ﻿# Changelog
 
-## 26.3-1.0.5 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Crash when killing an Enderman**: Minecraft 26.3 renamed `EnderMan` to `Enderman`. The build classpath also leaked old 1.20.1/Forge jars that hid the rename; `build.ps1` now excludes them so compile-time class names match the 26.3 runtime.`r`n- **Ancient Ruins on uneven ground**: suspicious sand/gravel is now placed only on a supported air block found by `safeGroundY`, so it no longer falls and breaks (and loses its loot) when the player is not standing on flat ground.`r`n`r`n## 26.3-1.0.4 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Bound lock-marker duplication**: lock-slot markers are maintained by `tickLockedSlots`; the toss handler no longer adds a copy for them and forces a full container sync after blocking a bound-item toss.`r`n`r`n## 26.3-1.0.3 — 2026-12-02
+## 26.3-1.1.0 — 2026-12-03
+
+### Added
+
+- **Camping** (`camping`, silver): teleports to the nearest abandoned camp
+  (`#minecraft:abandoned_camp`, all 18 biome variants). If none is found nearby,
+  a camp matching the current biome is generated and the player is teleported to it.
+
+### Fixed
+
+- **Swift Scout** (`mushroom_scout`): 26.3's new shelf mushroom is now grown on the
+  side of a solid block with a valid facing and age; the original four ground
+  mushrooms are unchanged.
+
+## 26.3-1.0.6 — 2026-12-03
+
+### Fixed
+
+- **Blackstone Walker**: the temporary blackstone platform is now 5x5 (was 3x3)
+  to match Frost Walker, and it is generated every tick instead of on the 20-tick
+  hex sample. Sprinting across lava no longer outruns the platform and drops the
+  player into lava. Two seconds before a temporary block melts back into lava it
+  now turns into cracked polished blackstone bricks as a warning.
+
+## 26.3-1.0.5 — 2026-12-02
+
+### Fixed
+
+- **Crash when killing an Enderman**: Minecraft 26.3 renamed `EnderMan` to
+  `Enderman`. The build classpath also leaked old 1.20.1/Forge jars that hid the
+  rename; `build.ps1` now excludes them so compile-time class names match the
+  26.3 runtime.
+- **Ancient Ruins on uneven ground**: suspicious sand/gravel is now placed only
+  on a supported air block found by `safeGroundY`, so it no longer falls and
+  breaks (and loses its loot) when the player is not standing on flat ground.
+
+## 26.3-1.0.4 — 2026-12-02`r`n`r`n### Fixed`r`n`r`n- **Bound lock-marker duplication**: lock-slot markers are maintained by `tickLockedSlots`; the toss handler no longer adds a copy for them and forces a full container sync after blocking a bound-item toss.`r`n`r`n## 26.3-1.0.3 — 2026-12-02
 
 ### Fixed
 

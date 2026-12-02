@@ -13,7 +13,7 @@
 
 ## 简介
 
-为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.3 移植版）增加 **150 个海克斯强化**：55 银色 / 55 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
+为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.3 移植版）增加 **151 个海克斯强化**：56 银色 / 55 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
 
 ## 玩法
 
@@ -45,7 +45,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.3.0.118+ 与官方 LibX 26.3-9.0.0。
 2. 安装 ReBongo（`ReBongo-26.3-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.3-1.0.5.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.3-1.1.0.jar` 放入客户端与服务端的 `mods`。
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -68,9 +68,9 @@ ReBongo：https://github.com/Big-Jls/rebongo
 | `/bingo spy <队友> <目标>` | 所有人 | 间谍交换（需对应海克斯） |
 
 <!-- HEX-TABLE-START -->
-## 海克斯一览（150）
+## 海克斯一览（151）
 
-### 银色（55）
+### 银色（56）
 
 | 名称 | id | 效果 |
 |---|---|---|
@@ -90,7 +90,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 | 地狱无门闯进来 | `nether_start` | 立即被传送到地狱，并禁用 /tp、/bp 与 /bingo tp；必须活着返回主世界才会解除，在地狱死亡会被送回地狱。 |
 | 星际航行 | `star_voyage` | 传送到你当前高度上方 256 格并获得一个平台和水桶；必须用水桶安全落地，否则会摔死。成功落地后随机解锁 1 个 Bingo 格子。被海克斯放逐期间不允许航行。 |
 | 换位思考 | `swap_tasks` | 随机交换当前 Bingo 卡片上两个任务的位置。 |
-| 迅捷斥候 | `mushroom_scout` | 以你为中心 3 格内随机长出各种蘑菇（含地狱菌类）。 |
+| 迅捷斥候 | `mushroom_scout` | 以你为中心 3 格内随机长出各种蘑菇（含地狱菌类与架状蘑菇）。 |
 | 虫洞 | `wormhole` | 立即随机传送到距当前位置 1–1000 格的地方。 |
 | 飞天猫猫神教 | `cat_cult` | 在周围召唤所有种类的猫猫。 |
 | 汪汪队 | `dog_squad` | 在周围召唤所有种类的狗狗（包含不同群系变体）。 |
@@ -121,6 +121,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 | 结束了? | `is_it_over` | 传送到末地外岛 10 分钟，期间无法被任何传送带走，结束后自动返回。 |
 | 谁才是掠夺者 | `pillager_outpost` | 传送到最近的掠夺者前哨站。 |
 | 故乡的樱花开了 | `cherry_grove` | 传送到最近的樱花群系。 |
+| 露营 | `camping` | 传送到最近的一个废弃营地。 |
 | 一二三木头人 | `pale_garden_map` | 获得一张指向最近苍白花园群系的地图。 |
 | 预支胜利 | `advance_victory` | 立即点亮一格，但 5 分钟后熄灭，除非期间真正完成它。 |
 | 偷天换日 | `cell_swap` | 交换你与一名敌人的一个已完成格归属。 |
@@ -250,7 +251,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 需要 JDK 25、NeoForge 26.3.0.118 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.3-1.0.5 `
+.\build.ps1 -Version 26.3-1.1.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `

@@ -581,6 +581,7 @@ public class HexEvents {
       HexEffects.tickDragons(var1.getServer());
       HexEffects.tickIncubations(var1.getServer());
       HexEffects.tickShrinks(var1.getServer());
+      HexEffects.tickBlackstoneWalkers(var1.getServer());
       HexEffects.tickBlackstone(var1.getServer());
    }
 

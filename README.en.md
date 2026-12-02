@@ -13,7 +13,7 @@
 
 ## What is this
 
-An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **150 hex augments**: 55 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
+An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **151 hex augments**: 56 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
 
 ## Gameplay
 
@@ -45,7 +45,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
 2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.0.5.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.3-1.1.0.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -69,7 +69,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Hex list
 
-### Silver (55)
+### Silver (56)
 
 | Name | id | Effect |
 |---|---|---|
@@ -89,7 +89,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Breaking Into Hell | `nether_start` | Immediately sent to the Nether; /tp, /bp and /bingo tp are disabled until you return to the Overworld alive. Dying in the Nether sends you back. |
 | Star Voyage | `star_voyage` | Teleported 256 blocks above your current height with a platform and a water bucket. You MUST land in water or you will die. Landing safely unlocks 1 random Bingo slot. Cannot sail while exiled by a hex. |
 | Perspective Swap | `swap_tasks` | Randomly swap the positions of two tasks on the current Bingo card. |
-| Swift Scout | `mushroom_scout` | Random mushrooms (including nether fungi) grow in a 3 block radius around you. |
+| Swift Scout | `mushroom_scout` | Random mushrooms (including nether fungi and shelf mushrooms) grow in a 3 block radius around you. |
 | Wormhole | `wormhole` | Instantly teleport to a random spot 1-1000 blocks away. |
 | Flying Cat Cult | `cat_cult` | Summon every cat variant around you. |
 | Dog Squad | `dog_squad` | Summon every wolf variant around you. |
@@ -120,6 +120,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Is It Over? | `is_it_over` | Teleport to the End outer islands for 10 minutes. You cannot be teleported during this time and return automatically when it ends. |
 | Who Is the Pillager Now | `pillager_outpost` | Teleport to the nearest pillager outpost. |
 | The Cherry Blossoms of My Hometown Have Bloomed | `cherry_grove` | Teleport to the nearest cherry grove biome. |
+| Camping | `camping` | Teleport to the nearest abandoned camp. |
 | Red Light, Green Light | `pale_garden_map` | Receive a map pointing to the nearest pale garden biome. |
 | Advance Victory | `advance_victory` | Instantly light up one cell, but it goes out after 5 minutes unless you genuinely complete it in time. |
 | Steal the Sky | `cell_swap` | Swap ownership of one completed cell between you and an enemy team. |
@@ -247,7 +248,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.3-1.0.5 `
+.\build.ps1 -Version 26.3-1.1.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `

@@ -1237,6 +1237,15 @@
                                   ]
                   },
                   {
+                      "id":  "camping",
+                      "color":  "silver",
+                      "effects":  [
+                                      {
+                                          "type":  "camping"
+                                      }
+                                  ]
+                  },
+                  {
                       "id":  "pale_garden_map",
                       "color":  "silver",
                       "effects":  [

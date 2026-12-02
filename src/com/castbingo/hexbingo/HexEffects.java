@@ -176,6 +176,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ShelfMushroomBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -397,6 +398,30 @@ public final class HexEffects {
    );
    private static final TagKey<Structure> PILLAGER_OUTPOST = TagKey.create(
       Registries.STRUCTURE, Identifier.fromNamespaceAndPath("hexbingo", "pillager_outpost")
+   );
+   private static final TagKey<Structure> ABANDONED_CAMP = TagKey.create(
+      Registries.STRUCTURE, Identifier.fromNamespaceAndPath("hexbingo", "abandoned_camp")
+   );
+   // 26.3 废弃营地的 18 个群系变体；生成兜底时按当前群系选对应的结构 id
+   private static final Set<String> ABANDONED_CAMP_BIOMES = Set.of(
+      "bamboo_jungle",
+      "birch_forest",
+      "cherry_grove",
+      "dappled_forest",
+      "flower_forest",
+      "forest",
+      "meadow",
+      "old_growth_birch_forest",
+      "old_growth_pine_taiga",
+      "old_growth_spruce_taiga",
+      "pale_garden",
+      "savanna",
+      "snowy_taiga",
+      "sparse_jungle",
+      "swamp",
+      "taiga",
+      "windswept_forest",
+      "wooded_badlands"
    );
    private static final TagKey<Structure> DESERT_PYRAMID = TagKey.create(
       Registries.STRUCTURE, Identifier.fromNamespaceAndPath("hexbingo", "desert_pyramid")
@@ -840,6 +865,10 @@ public final class HexEffects {
          // 故乡的樱花开了：传送到最近的樱花群系
          case "cherry_grove":
             cherryGrove(var0);
+            break;
+         // 露营：传送到最近的废弃营地
+         case "camping":
+            camping(var0);
             break;
          // 一二三木头人：给予最近苍白花园群系的地图
          case "pale_garden_map":
@@ -1708,10 +1737,8 @@ public final class HexEffects {
                      case "flowers_walk":
                         tickFlowersWalk(var5);
                         break;
-                     // 黑石行者：岩浆上生成临时黑石
+                     // 黑石行者：已改为 serverTick 每 tick 驱动（tickBlackstoneWalkers），此处不重复执行
                      case "blackstone_walker":
-                        // tick() 本身就只在每 20 tick 采样时执行，再叠加 %2 只会让一半玩家永不触发
-                        tickBlackstoneWalker(var5);
                         break;
                      // 兼容灾厄：每 30 秒不祥之兆 +1 级（最高 III）
                      case "bad_omen":
@@ -2817,6 +2844,37 @@ public final class HexEffects {
             }
          }
 
+         // 26.3 新增的架状蘑菇：必须贴在固体方块侧面，不能像地面蘑菇一样直接放在空气里
+         Direction[] var10 = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+         int var11 = 0;
+
+         for (int var12 = -3; var12 <= 3 && var11 < 8; var12++) {
+            for (int var13 = -1; var13 <= 1 && var11 < 8; var13++) {
+               for (int var14 = -3; var14 <= 3 && var11 < 8; var14++) {
+                  BlockPos var15 = var4.offset(var12, var13, var14);
+                  if (!var1.getBlockState(var15).isAir() || !(var9.nextDouble() < 0.18)) {
+                     continue;
+                  }
+
+                  for (Direction var16 : var10) {
+                     BlockPos var17 = var15.relative(var16.getOpposite());
+                     if (!var1.getBlockState(var17).isFaceSturdy(var1, var17, var16)) {
+                        continue;
+                     }
+
+                     BlockState var18 = Blocks.SHELF_MUSHROOM.defaultBlockState()
+                        .setValue(ShelfMushroomBlock.FACING, var16)
+                        .setValue(ShelfMushroomBlock.AGE, var9.nextInt(2));
+                     if (var18.canSurvive(var1, var15)) {
+                        var1.setBlockAndUpdate(var15, var18);
+                        var11++;
+                     }
+                     break;
+                  }
+               }
+            }
+         }
+
          var0.sendSystemMessage(Component.translatable("hexbingo.msg.mushrooms").withStyle(ChatFormatting.LIGHT_PURPLE));
       }
    }
@@ -3271,6 +3329,40 @@ public final class HexEffects {
       }
 
       teleportSurface(var0, var2, var4, "hexbingo.msg.cherry_grove");
+   }
+
+   // 露营：传送到最近的废弃营地；附近没有时按当前群系生成一座再传送
+   private static void camping(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 == null) {
+         return;
+      }
+
+      ServerLevel var2 = var1.overworld();
+      if (handleExiledStructure(var0, var2, ABANDONED_CAMP, "minecraft:abandoned_camp")) {
+         return;
+      }
+      BlockPos var3 = var2.findNearestMapStructure(ABANDONED_CAMP, var0.blockPosition(), 100, false);
+      if (var3 != null) {
+         BlockPos var4 = structureCenter(var2, var3, ABANDONED_CAMP);
+         BlockPos var6 = var4 == null ? null : findSpotNear(var2, var4, 12, 6);
+         if (var6 != null) {
+            var0.teleportTo(var2, var6.getX() + 0.5, var6.getY(), var6.getZ() + 0.5, Set.of(), var0.getYRot(), var0.getXRot(), false);
+            var0.resetFallDistance();
+            var0.sendSystemMessage(Component.translatable("hexbingo.msg.camping").withStyle(ChatFormatting.GOLD));
+            return;
+         }
+
+         BlockPos var7 = safeSurfaceSpot(var2, var3);
+         if (var7 != null) {
+            teleportSurface(var0, var2, var7, "hexbingo.msg.camping");
+            return;
+         }
+      }
+
+      if (!generateStructure(var0, var2, "minecraft:abandoned_camp", "hexbingo.msg.camping")) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.camping_none").withStyle(ChatFormatting.GRAY));
+      }
    }
 
    // 一二三木头人：给予一张指向最近苍白花园群系的地图
@@ -4935,6 +5027,8 @@ public final class HexEffects {
          } else {
             return "minecraft:ruined_portal";
          }
+      } else if (var0.endsWith("abandoned_camp")) {
+         return ABANDONED_CAMP_BIOMES.contains(var3) ? "minecraft:abandoned_camp_" + var3 : "minecraft:abandoned_camp_forest";
       } else if (var0.endsWith("fortress")) {
          return "minecraft:fortress";
       } else {
@@ -12130,8 +12224,9 @@ public final class HexEffects {
          boolean var2 = false;
          BlockPos var3 = var0.blockPosition();
 
-         for (int var4 = -1; var4 <= 1; var4++) {
-            for (int var5 = -1; var5 <= 1; var5++) {
+         // 与冰霜行者一致：脚下 5x5 范围
+         for (int var4 = -2; var4 <= 2; var4++) {
+            for (int var5 = -2; var5 <= 2; var5++) {
                BlockPos var6 = var3.offset(var4, -1, var5);
                BlockState var7 = var1.getBlockState(var6);
                if (var7.is(Blocks.LAVA)) {
@@ -12149,6 +12244,15 @@ public final class HexEffects {
       }
    }
 
+   // 黑石行者：每 tick 驱动，避免 20 tick 采样导致奔跑时铺路跟不上而掉进岩浆
+   public static void tickBlackstoneWalkers(MinecraftServer var0) {
+      for (ServerPlayer var2 : var0.getPlayerList().getPlayers()) {
+         if (hasHex(var2, "blackstone_walker")) {
+            tickBlackstoneWalker(var2);
+         }
+      }
+   }
+
    // 黑石行者：到期把临时黑石还原回岩浆（只有还是黑石才还原，避免覆盖玩家放置的方块）
    public static void tickBlackstone(MinecraftServer var0) {
       if (BLACKSTONE_PENDING.isEmpty()) {
@@ -12161,11 +12265,19 @@ public final class HexEffects {
       while (var2.hasNext()) {
          HexEffects.BlackstoneEntry var3 = var2.next();
          if (var1 >= var3.revertMs) {
-            if (var3.level.isLoaded(var3.pos) && var3.level.getBlockState(var3.pos).is(Blocks.BLACKSTONE)) {
-               var3.level.setBlockAndUpdate(var3.pos, Blocks.LAVA.defaultBlockState());
+            if (var3.level.isLoaded(var3.pos)) {
+               BlockState var4 = var3.level.getBlockState(var3.pos);
+               if (var4.is(Blocks.BLACKSTONE) || var4.is(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)) {
+                  var3.level.setBlockAndUpdate(var3.pos, Blocks.LAVA.defaultBlockState());
+               }
             }
 
             var2.remove();
+         } else if (var1 >= var3.revertMs - 2000L) {
+            // 消失前 2 秒变成开裂的黑石，提前预警
+            if (var3.level.isLoaded(var3.pos) && var3.level.getBlockState(var3.pos).is(Blocks.BLACKSTONE)) {
+               var3.level.setBlockAndUpdate(var3.pos, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+            }
          }
       }
 
@@ -13068,10 +13180,13 @@ public final class HexEffects {
       SWORD_FLY_DISPLAYS.clear();
       SWORD_FLY_DISPLAY_ITEM.clear();
 
-      // 黑石行者：对局结束把未还原的临时黑石还原回岩浆
+      // 黑石行者：对局结束把未还原的临时黑石（含开裂预警状态）还原回岩浆
       for (HexEffects.BlackstoneEntry var7 : BLACKSTONE_PENDING) {
-         if (var7.level.isLoaded(var7.pos) && var7.level.getBlockState(var7.pos).is(Blocks.BLACKSTONE)) {
-            var7.level.setBlockAndUpdate(var7.pos, Blocks.LAVA.defaultBlockState());
+         if (var7.level.isLoaded(var7.pos)) {
+            BlockState var8 = var7.level.getBlockState(var7.pos);
+            if (var8.is(Blocks.BLACKSTONE) || var8.is(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)) {
+               var7.level.setBlockAndUpdate(var7.pos, Blocks.LAVA.defaultBlockState());
+            }
          }
       }
 
