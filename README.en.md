@@ -45,7 +45,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
 2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.1.0.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.3-1.2.0.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -55,7 +55,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 |---|---|
 | **K** | Open the hex roster: see which hexes every team/player has picked (read-only), and the current Stack Dragon stacks |
 | **V** | Toggle spider-like effects (after obtaining the matching hex) |
-| **T** | Toggle the magnet item pickup (after obtaining the matching hex) |
+| **T** | Toggle the magnet item pickup; if someone in this game has Server Girl, open the 3×9 trash instead |
 | **R** | Toggle sword flight (after obtaining the matching hex) |
 | **G** | Midas Touch: convert offhand items into gold ingots (after obtaining the matching hex) |
 
@@ -66,6 +66,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | `/bingo rtp` | Everyone | Random teleport (requires the matching hex) |
 | `/bingo boomerang` | Everyone | Boomerang (requires the matching hex) |
 | `/bingo spy <teammate> <target>` | Everyone | Spy swap (requires the matching hex) |
+| `/bingo tong` | Everyone | Open Server Girl's 3×9 trash (requires Server Girl in this game; same as the T key) |
 
 ## Hex list
 
@@ -82,7 +83,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Strength | `strong` | Permanent Strength II. |
 | Utility Scope | `scope_1` | Gain +2 block interaction range and +2 entity interaction range. Stacks with other scopes. |
 | Homeguard | `homeguard` | Gain speed while running continuously; each 10s raises the speed level. Stop for 0.2s and it fades. Max Speed IV. |
-| Stack Dragon | `stack_dragon` | Each mob kill adds a stack; every 15 stacks grants a loot chest. Higher stacks mean better loot. |
+| Stack Dragon | `stack_dragon` | Each mob kill adds a stack; every 15 stacks grants a loot chest (rewards scale with stacks and include all weapon materials and armor). Higher stacks mean better loot; above 250 stacks warns the whole server with a dragon roar, and at 300 stacks you win instantly. |
 | Hook Dizzy | `hook_dizzy` | Gain 'Hook Dizzy': right-click to pull yourself toward the block you are looking at. 5s cooldown. |
 | Pearl Stock | `pearl_stock` | Gain 8 ender pearls and 2 blaze powder. |
 | Practice Day | `practice_day` | Permanent Haste I. |
@@ -178,13 +179,13 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Wildcard | `wildcard` | Randomly light up one cell on the Bingo card (shared by all teams). |
 | Destiny Dice | `destiny_dice` | Roll a die (revealed after an animation): complete a cell / remove an enemy cell / both complete a cell / reshuffle all cards. |
 | Great Migration | `great_migration` | All players are randomly teleported to overworld positions within 1000 blocks of each other. |
-| Dragon Tamer | `dragon_rider` | Gain a dragon egg; after placing it, it incubates for 3 minutes with a text-display countdown above it; if it falls, is pushed or teleports, incubation continues at the new position, but destroying it cancels incubation. The hatched baby dragon has a built-in growth bar (shown at the bottom of the screen); its size and flying speed grow with it and it becomes an adult after 15 minutes, right-click with food to speed it up. Baby dragons circle you, break blocks they pass through with drops (but never workstations/containers such as crafting tables, furnaces, anvils or smithing tables, nor obsidian, bedrock or portals), knock back creatures for 4 damage, never attack any player and are fully invulnerable. Once adult, right-click to open the saddle screen, insert a saddle and right-click again to ride: look to steer, W to fly forward, Space to rise, Shift to dismount. While ridden the dragon no longer phases through blocks — blocks it hits are smashed so it keeps flying (ores drop normally, any other block is destroyed without drops and hovering in place does not dig), and circling/natural block breaking pause. |
+| Dragon Tamer | `dragon_rider` | Gain a dragon egg; after placing it, it incubates for 3 minutes with a text-display countdown above it; if it falls, is pushed or teleports, incubation continues at the new position, but destroying it cancels incubation. The hatched baby dragon has a built-in growth bar (shown at the bottom of the screen); its size and flying speed grow with it and it becomes an adult after 15 minutes, right-click with food to speed it up. Baby dragons circle you, break blocks they pass through with drops (but never workstations/containers such as crafting tables, furnaces, anvils or smithing tables, nor obsidian, bedrock or portals), knock back creatures for 4 damage, never attack any player and are fully invulnerable. Once adult, right-click to open the saddle screen, insert a saddle and right-click again to ride: look to steer, W to fly forward, Space to rise, Shift to dismount. While ridden the dragon no longer phases through blocks — blocks it hits are smashed so it keeps flying (ores drop normally, any other block is destroyed without drops and hovering in place does not dig), and circling/natural block breaking pause. The adult dragon's ridden flight speed is reduced by 5%. |
 | Hatsune Miku | `mangrove_map` | Receive a map pointing to the nearest mangrove swamp biome. |
 | Blackstone Walker | `blackstone_walker` | Walk on lava like Frost Walker: the lava under your feet turns into temporary blackstone that melts back after a few seconds. |
 | Shrink | `shrink` | Gain 'Shrink': right-click to shrink the nearest enemy to 25% size (jump power and interaction range shrink too) for 60 seconds. Cooldown 8 minutes. |
 | Backpack Thief | `backpack_thief` | Gain 'Backpack Thief': right-click to randomly steal 3 items from the nearest enemy's inventory (bound skill items excluded). Cooldown 3 minutes. |
 | Near Line | `near_line` | When your team is 1 cell away from a bingo line, the whole team gains Haste II and Speed I. |
-| Sword Flight | `sword_fly` | Press R to fly by consuming sword durability (order: main hand → offhand → inventory → team backpack, always the lowest-tier sword first): a wooden sword flies about 9 seconds at full durability, gold 13s, stone 17s, iron 26s, diamond 39s, netherite 52s (durability cost +15%). Flight speed ramps up with sword tier, never exceeding elytra speed; the sword being consumed is shown under your feet. |
+| Sword Flight | `sword_fly` | Press R to fly by consuming sword durability (order: main hand → offhand → inventory → team backpack, always the lowest-tier sword first): a wooden sword flies about 8 seconds at full durability, gold 12s, stone 17s, iron 25s, diamond 37s, netherite 50s (durability cost +5% on top of the previous +15%). Flight speed ramps up with sword tier, never exceeding elytra speed; the sword being consumed is shown under your feet. |
 | Hidden Compartment | `hidden_pocket` | Opening a loot chest has a 3% chance to spawn an extra random loot chest near you. |
 | Collector | `collector` | Your attacks instantly execute creatures and players whose current health is below 3% of their maximum. |
 | Fisherman | `fisherman` | Gain a fishing rod enchanted with Luck of the Sea X; fishing reels in anything except fish (same random item pool as Minion Master). |
@@ -197,7 +198,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Iron Chain | `chain_master` | Each completed team task gives a 1% + 0.1% per-completed-task chance (max 50%) to complete 1 adjacent task. |
 | I Really Want It | `want_lots_items` | Gain 30 random items (same weighted pool as the Minion Master pet). |
 | Greatest Utility Scope | `scope_3` | Gain +9 block interaction range and +9 entity interaction range. Stacks with other scopes. |
-| Gold Rush | `gold_rush` | Attacking a mob grants 1-3 gold nuggets, 5s cooldown per mob. |
+| Server Girl | `server_girl` | Every 3 minutes, sweeps dropped items and hostile mobs within 32 blocks of every player (hostile mobs become spawn eggs) into a 3×9 `/bingo tong` trash; empty slots are filled with random items (1-32). Press T to open it too. |
 | Ascension Ritual | `ascension` | Killing a hostile mob grants a random buff. |
 | Still Water Prison | `still_water` | All players can no longer receive any hex rewards. |
 | Pandora's Box | `pandora` | Reroll all of your current hexes. |
@@ -230,7 +231,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Mirror Hex | `mirror_hex` | Gain 'Mirror Hex': right-click to open a list and copy one hex you do not own from the nearest other team. |
 | Blank Cell | `blank_cell` | Gain 'Blank Cell': right-click to open the current Bingo card and click any incomplete task to light it up for your team only, keeping its original icon. One-time item. |
 | Pan Is Right | `pan_is_right` | Gain 'Pan Is Right': right-click to reroll every hex of your whole team. One-time item: it disappears after use. |
-| Loot Hunter | `loot_hunter` | Killing a creature has a 3% chance to spawn a chest with random vanilla loot at its death spot. |
+| Loot Hunter | `loot_hunter` | Killing a creature has a 25% chance to spawn a chest with random vanilla loot at its death spot. |
 | Card Recast | `card_recast` | Immediately reroll the contents of your team's completed tasks (replaced with new tasks from the pool), keeping them completed. |
 | Seal | `seal` | Gain 'Seal': right-click to open the Bingo card and pick a task; no player can complete it and a barrier icon appears on its cell. One-time item: it disappears after use. |
 | All Mine | `all_mine` | Gain 'All Mine': right-click to open the task UI and pick a task; every other team can never complete it (your own team is unaffected). |
@@ -248,7 +249,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.3-1.1.0 `
+.\build.ps1 -Version 26.3-1.2.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
@@ -260,7 +261,7 @@ Output: `dist/HexBingo-<version>.jar`.
 ## Version rules
 
 - Bug fixes: increment the third number (`26.3-1.0.0`, `26.3-1.0.1`, ...)
-- New hexes: increment the second number (`26.3-1.1.0`)
+- New hexes: increment the second number (`26.3-1.2.0`)
 - The prefix (e.g. `26.3`) follows the Minecraft / NeoForge / ReBongo line and is not bumped on its own
 
 ## License and credits

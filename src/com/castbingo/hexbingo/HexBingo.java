@@ -129,7 +129,8 @@ public final class HexBingo {
          }))
          .playToServer(HexMagnetTogglePayload.TYPE, HexMagnetTogglePayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {
             if (var1x.player() instanceof ServerPlayer var2) {
-               HexEffects.toggleMagnet(var2);
+               // 本局存在服务器娘时 T 打开垃圾桶，否则维持吸铁石开关
+               HexEffects.onMagnetKey(var2);
             }
          }))
          .playToServer(HexSwordFlyTogglePayload.TYPE, HexSwordFlyTogglePayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {

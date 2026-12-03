@@ -144,6 +144,7 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
@@ -314,7 +315,13 @@ public final class HexEffects {
    private static final Set<UUID> LOUIS_PENDING = new HashSet<>();
    private static final Set<UUID> MIRROR_USED = new HashSet<>();
    private static final Set<UUID> BLANK_USED = new HashSet<>();
-   private static final Map<UUID, Long> GOLD_RUSH = new HashMap<>();
+   // 夺金：已移除，相关逻辑保留注释，不再生成/触发
+   // private static final Map<UUID, Long> GOLD_RUSH = new HashMap<>();
+   // 服务器娘：3×9 垃圾桶（27 格，类箱子界面）与下一次清扫时间
+   private static final SimpleContainer SERVER_GIRL_TRASH = new SimpleContainer(27);
+   private static final long SERVER_GIRL_INTERVAL_MS = 180000L;
+   private static final double SERVER_GIRL_RADIUS = 32.0;
+   private static long SERVER_GIRL_NEXT_SWEEP = 0L;
    private static final Set<UUID> HEX_BEES = new HashSet<>();
    private static final Map<UUID, UUID> BEE_TARGETS = new HashMap<>();
    private static final Map<UUID, Integer> PET_TIMER = new HashMap<>();
@@ -562,7 +569,6 @@ public final class HexEffects {
       Items.STONE,
       Items.TORCH,
       Items.IRON_PICKAXE,
-      Items.IRON_SWORD,
       Items.SHIELD,
       Items.WATER_BUCKET,
       Items.EXPERIENCE_BOTTLE,
@@ -1127,6 +1133,11 @@ public final class HexEffects {
          case "pan_is_right":
             givePanItem(var0);
             break;
+         // 服务器娘：每隔 3 分钟把玩家附近的掉落物与敌对生物扫进 /bingo tong
+         case "server_girl":
+            SERVER_GIRL_NEXT_SWEEP = System.currentTimeMillis() + SERVER_GIRL_INTERVAL_MS;
+            announceServerGirlPick(var0);
+            break;
          // 战利品猎人
          case "loot_hunter":
             var0.sendSystemMessage(Component.translatable("hexbingo.msg.loot_hunter_info").withStyle(ChatFormatting.GOLD));
@@ -1570,10 +1581,11 @@ public final class HexEffects {
       long var1 = System.currentTimeMillis();
       TEMP_DAMAGE.entrySet().removeIf(var2 -> var2.getValue().until() < var1);
       TEMP_LIFESTEAL.entrySet().removeIf(var2 -> var2.getValue().until() < var1);
-      // 夺金：按受击生物记录冷却，过期条目需要及时清理，避免长期对局内存持续增长
-      GOLD_RUSH.entrySet().removeIf(var2 -> var2.getValue() < var1);
+      // 夺金：已移除，冷却清理同步注释
+      // GOLD_RUSH.entrySet().removeIf(var2 -> var2.getValue() < var1);
       tickTheWorld(var0);
       tickHexBees(var0);
+      tickServerGirl(var0);
       tickEndExile(var0);
       if (DAY_NIGHT_UNTIL > 0L && var1 >= DAY_NIGHT_UNTIL) {
          DAY_NIGHT_UNTIL = 0L;
@@ -2479,6 +2491,8 @@ public final class HexEffects {
                      case "lifesteal":
                         var1.heal((float)(var0.getHealthDamage() * var9.percent));
                         break;
+                     // 夺金：已移除（hexes.json 不再提供该海克斯）
+                     /*
                      case "gold_on_hit":
                         if (!(var4 instanceof LivingEntity var10) || var4 instanceof ServerPlayer) {
                            break;
@@ -2493,6 +2507,7 @@ public final class HexEffects {
                            var1.addItem(new ItemStack(Items.GOLD_NUGGET, var19 + var5.nextInt(var17 - var19 + 1)));
                         }
                         break;
+                     */
                      case "collector":
                         // 收集者：击杀生命值低于 3% 的生物和玩家
                         if (var4 != var1 && !var4.isDeadOrDying() && var4.getHealth() > 0.0F && var4.getHealth() < var4.getMaxHealth() * 0.03F) {
@@ -7892,8 +7907,29 @@ public final class HexEffects {
             grantRandomHex(var0, "prismatic", "stack");
          }
 
+         // 叠角龙：超过 250 层时提前警告全服并播放龙吼；300 层仍然直接判胜
+         if (var8 == 251) {
+            stackDragonWarning(var0);
+         }
+
          if (var8 == 300) {
             stackDragonVictory(var0);
+         }
+      }
+   }
+
+   // 叠角龙：>250 层警告（全服聊天 + 每个人位置播放一声龙吼）
+   private static void stackDragonWarning(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 == null) {
+         return;
+      }
+
+      if (Bingo.get(var0.level()).running()) {
+         Component var2 = Component.translatable("hexbingo.msg.stack_dragon_win").withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+         for (ServerPlayer var3 : var1.getPlayerList().getPlayers()) {
+            var3.sendSystemMessage(var2);
+            var3.level().playSound(null, var3.getX(), var3.getY(), var3.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.NEUTRAL, 1.0F, 0.8F);
          }
       }
    }
@@ -7905,9 +7941,6 @@ public final class HexEffects {
          if (var2.running()) {
             Team var3 = var2.getTeam(var0);
             if (var3 != null) {
-               Component var4 = Component.translatable("hexbingo.msg.stack_dragon_win").withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
-               var1.getPlayerList().getPlayers().forEach(var1x -> var1x.sendSystemMessage(var4));
-
                try {
                   Method var5 = Bingo.class.getDeclaredMethod("setWin", Team.class);
                   var5.setAccessible(true);
@@ -8022,7 +8055,53 @@ public final class HexEffects {
          var2.add(Items.ENCHANTED_GOLDEN_APPLE);
       }
 
+      // 叠角龙箱子：约 40% 概率产出加权装备（武器 + 全套护甲），等级越高越好
+      if (var0.nextInt(100) < 40) {
+         return stackGearItem(var0, var1);
+      }
+
       return (Item)var2.get(var0.nextInt(var2.size()));
+   }
+
+   /**
+    * 叠角龙箱子装备池：皮革/木/石/金/锁链/铁/钻石/下界合金按箱子等级加权。
+    * 每个等级先按权重选材质，再在该材质的武器或护甲中随机。
+    */
+   private static Item stackGearItem(ThreadLocalRandom var0, int var1) {
+      Item[][] var2 = new Item[][]{
+         {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS},
+         {Items.WOODEN_SWORD, Items.WOODEN_AXE},
+         {Items.STONE_SWORD, Items.STONE_AXE},
+         {Items.GOLDEN_SWORD, Items.GOLDEN_AXE},
+         {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
+         {Items.IRON_SWORD, Items.IRON_AXE},
+         {Items.DIAMOND_SWORD, Items.DIAMOND_AXE},
+         {Items.NETHERITE_SWORD, Items.NETHERITE_AXE}
+      };
+      // 行 = 箱子等级 1/2/3/4+；列对应上面的 皮革/木/石/金/锁链/铁/钻石/下界合金
+      int[][] var3 = new int[][]{
+         {30, 25, 20, 12, 8, 5, 0, 0},
+         {15, 10, 20, 15, 15, 20, 5, 0},
+         {5, 3, 10, 10, 12, 30, 25, 5},
+         {0, 0, 5, 5, 5, 20, 45, 20}
+      };
+      int var4 = Math.min(Math.max(1, var1), 4) - 1;
+      int var5 = 0;
+
+      for (int var6 = 0; var6 < var2.length; var6++) {
+         var5 += var3[var4][var6];
+      }
+
+      int var7 = var0.nextInt(Math.max(1, var5));
+
+      for (int var8 = 0; var8 < var2.length; var8++) {
+         var7 -= var3[var4][var8];
+         if (var7 < 0) {
+            return var2[var8][var0.nextInt(var2[var8].length)];
+         }
+      }
+
+      return Items.IRON_SWORD;
    }
 
    public static void blockDrops(BlockDropsEvent var0) {
@@ -9818,7 +9897,8 @@ public final class HexEffects {
    private static void tickRiddenDragon(UUID var0, Phantom var1, ServerPlayer var2) {
       boolean[] var3 = DRAGON_INPUT.getOrDefault(var0, new boolean[]{false, false});
       boolean var4 = DRAGON_GROWTH.getOrDefault(var0, 0) >= DRAGON_GROWTH_TICKS;
-      double var5 = var4 ? 0.85 : 0.5;
+      // 成年龙骑乘速度在原有 0.85 基础上降低 5%
+      double var5 = var4 ? 0.85 * 0.95 : 0.5;
       Vec3 var7 = DRAGON_VELOCITY.getOrDefault(var0, Vec3.ZERO);
       if (var3[0]) {
          var7 = var7.add(var2.getLookAngle().scale(0.09));
@@ -10616,8 +10696,8 @@ public final class HexEffects {
 
       if (!var2.stack.isEmpty()) {
          var2.cap = swordFlyCap(var2.item);
-         // 每 tick 消耗的耐久点数 = 满耐久 ÷（可飞秒数 × 20），再提高 15% 耐久消耗
-         var2.rate = (double)var2.stack.getMaxDamage() / (double)(swordFlySeconds(var2.item) * 20.0F) * 1.15;
+         // 每 tick 消耗的耐久点数 = 满耐久 ÷（可飞秒数 × 20）；在原有 +15% 基础上再提高 5%
+         var2.rate = (double)var2.stack.getMaxDamage() / (double)(swordFlySeconds(var2.item) * 20.0F) * 1.2075;
       }
 
       return var2;
@@ -12511,9 +12591,9 @@ public final class HexEffects {
       return true;
    }
 
-   // 战利品猎人：击杀生物 3% 概率在死亡位置生成原版战利品箱
+   // 战利品猎人：击杀生物 25% 概率在死亡位置生成原版战利品箱
    private static void lootHunterDrop(ServerPlayer var0, LivingDropsEvent var1, ServerLevel var2) {
-      if (ThreadLocalRandom.current().nextDouble() >= 0.03) {
+      if (ThreadLocalRandom.current().nextDouble() >= 0.25) {
          return;
       }
 
@@ -12538,6 +12618,177 @@ public final class HexEffects {
       if (var5) {
          var0.sendSystemMessage(Component.translatable("hexbingo.msg.loot_hunter").withStyle(ChatFormatting.GOLD));
       }
+   }
+
+   // ============ 服务器娘 ============
+   // 每 3 分钟清扫所有在线玩家 32 格内的掉落物与敌对生物，塞进 27 格垃圾桶；
+   // 敌对生物以刷怪蛋形式存入；未被清扫填满的格子用仆从大师物品池随机补满（1-32 个）。
+   private static void tickServerGirl(MinecraftServer var0) {
+      boolean var1 = false;
+
+      for (ServerPlayer var3 : var0.getPlayerList().getPlayers()) {
+         if (hasHex(var3, "server_girl")) {
+            var1 = true;
+            break;
+         }
+      }
+
+      if (!var1 || !Bingo.get(var0.overworld()).running()) {
+         SERVER_GIRL_NEXT_SWEEP = 0L;
+         return;
+      }
+
+      long var2 = System.currentTimeMillis();
+      if (SERVER_GIRL_NEXT_SWEEP == 0L) {
+         SERVER_GIRL_NEXT_SWEEP = var2 + SERVER_GIRL_INTERVAL_MS;
+         return;
+      }
+
+      if (var2 < SERVER_GIRL_NEXT_SWEEP) {
+         return;
+      }
+
+      SERVER_GIRL_NEXT_SWEEP = var2 + SERVER_GIRL_INTERVAL_MS;
+      sweepServerGirl(var0);
+   }
+
+   private static void sweepServerGirl(MinecraftServer var0) {
+      // 垃圾桶满了先把旧垃圾清空，再装本轮清扫物
+      boolean var1 = true;
+
+      for (int var2 = 0; var2 < SERVER_GIRL_TRASH.getContainerSize(); var2++) {
+         if (SERVER_GIRL_TRASH.getItem(var2).isEmpty()) {
+            var1 = false;
+            break;
+         }
+      }
+
+      if (var1) {
+         SERVER_GIRL_TRASH.clearContent();
+      }
+
+      ThreadLocalRandom var3 = ThreadLocalRandom.current();
+      Set<Integer> var4 = new HashSet<>();
+
+      for (ServerPlayer var6 : var0.getPlayerList().getPlayers()) {
+         if (var6.level() instanceof ServerLevel var7) {
+            AABB var8 = var6.getBoundingBox().inflate(SERVER_GIRL_RADIUS);
+
+            for (ItemEntity var10 : var7.getEntitiesOfClass(ItemEntity.class, var8, var11 -> var11.isAlive() && !var11.getItem().isEmpty())) {
+               if (var4.add(var10.getId()) && addServerGirlItem(var10.getItem().copy())) {
+                  var10.discard();
+               }
+            }
+
+            for (Monster var13 : var7.getEntitiesOfClass(Monster.class, var8, var14 -> var14.isAlive() && !isServerGirlProtected(var14))) {
+               if (var4.add(var13.getId())) {
+                  Optional<Holder<Item>> var15 = SpawnEggItem.byId(var13.getType());
+                  if (var15.isPresent() && addServerGirlItem(new ItemStack(var15.get().value()))) {
+                     var13.discard();
+                  }
+               }
+            }
+         }
+      }
+
+      // 没装满的格子用仆从大师全物品池补满，数量 1-32
+      for (int var16 = 0; var16 < SERVER_GIRL_TRASH.getContainerSize(); var16++) {
+         if (SERVER_GIRL_TRASH.getItem(var16).isEmpty()) {
+            Item var18 = randomPetItem();
+            if (var18 != null) {
+               ItemStack var19 = new ItemStack(var18);
+               int var20 = Math.min(32, Math.max(1, var19.getMaxStackSize()));
+               var19.setCount(1 + var3.nextInt(var20));
+               SERVER_GIRL_TRASH.setItem(var16, var19);
+            }
+         }
+      }
+
+      SERVER_GIRL_TRASH.setChanged();
+      Component var17 = Component.translatable("hexbingo.msg.server_girl_full").withStyle(ChatFormatting.AQUA);
+
+      for (ServerPlayer var21 : var0.getPlayerList().getPlayers()) {
+         var21.sendSystemMessage(var17);
+      }
+   }
+
+   private static boolean addServerGirlItem(ItemStack var0) {
+      for (int var1 = 0; var1 < SERVER_GIRL_TRASH.getContainerSize(); var1++) {
+         if (SERVER_GIRL_TRASH.getItem(var1).isEmpty()) {
+            SERVER_GIRL_TRASH.setItem(var1, var0);
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   // 幼龙/成年龙的幻翼、精怪魔法小动物、蝙蝠形态、仆从大师宠物等带标记实体不清扫
+   private static boolean isServerGirlProtected(Entity var0) {
+      if (var0.entityTags().contains(DRAGON_TAG) || DRAGON_PETS.containsValue(var0)) {
+         return true;
+      }
+
+      if (FAE_DISGUISES.containsValue(var0) || BAT_DISGUISES.containsValue(var0) || PETS.containsValue(var0)) {
+         return true;
+      }
+
+      for (List<Entity> var2 : SUMMONED_PETS.values()) {
+         if (var2.contains(var0)) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   private static void announceServerGirlPick(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 != null) {
+         Component var2 = Component.translatable("hexbingo.msg.server_girl_pick").withStyle(ChatFormatting.AQUA);
+
+         for (ServerPlayer var3 : var1.getPlayerList().getPlayers()) {
+            var3.sendSystemMessage(var2);
+         }
+      }
+   }
+
+   // T 键：本局存在服务器娘时打开垃圾桶，否则维持吸铁石开关
+   public static void onMagnetKey(ServerPlayer var0) {
+      if (serverGirlActive(var0)) {
+         openServerGirlTrash(var0);
+      } else {
+         toggleMagnet(var0);
+      }
+   }
+
+   private static boolean serverGirlActive(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 == null || !Bingo.get(var1.overworld()).running()) {
+         return false;
+      }
+
+      for (ServerPlayer var3 : var1.getPlayerList().getPlayers()) {
+         if (hasHex(var3, "server_girl")) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static boolean openServerGirlTrash(ServerPlayer var0) {
+      if (!serverGirlActive(var0)) {
+         return false;
+      }
+
+      var0.openMenu(
+         new SimpleMenuProvider(
+            (var1, var2, var3) -> ChestMenu.threeRows(var1, var2, SERVER_GIRL_TRASH),
+            Component.translatable("hexbingo.trash.title")
+         )
+      );
+      return true;
    }
 
    // 兄弟你好香：给予一个嗅探兽可孵化的蛋
@@ -13134,6 +13385,8 @@ public final class HexEffects {
    }
 
    public static void clearNewStates(MinecraftServer var0) {
+      SERVER_GIRL_TRASH.clearContent();
+      SERVER_GIRL_NEXT_SWEEP = 0L;
       METEORS.clear();
       discardMeteorSkeletons(var0);
       BLIND_COOLDOWN.clear();
@@ -13212,7 +13465,8 @@ public final class HexEffects {
       DRAGON_ANGLES.clear();
       DRAGON_SOUND_TIMER.clear();
       // 全局一次性标记与临时状态随对局重置清空
-      GOLD_RUSH.clear();
+      // 夺金：已移除
+      // GOLD_RUSH.clear();
       BEE_TARGETS.clear();
       HEX_BEES.clear();
       returnAllBanished(var0);

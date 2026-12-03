@@ -1,5 +1,34 @@
 ﻿# Changelog
 
+## 26.3-1.2.0 — 2026-12-03
+
+### Added
+
+- **Server Girl** (`server_girl`, prismatic): every 3 minutes sweeps dropped items
+  and hostile mobs within 32 blocks of all players into a 3×9 `/bingo tong` trash;
+  hostile mobs are stored as spawn eggs; empty slots are filled from the Minion
+  Master item pool with random counts of 1-32. Selecting it announces to the whole
+  server; after filling, everyone is told to open the trash. The trash is cleared
+  first when it is already full. Press T (or `/bingo tong`) to open it.
+- Stack Dragon loot chests now roll a weighted gear pool covering wooden / stone /
+  iron / golden / diamond / netherite swords and axes, plus leather / chainmail /
+  iron / golden / diamond / netherite armor; higher stacks favor better materials.
+
+### Changed
+
+- **Loot Hunter** (`loot_hunter`): chest drop chance 3% → 25%.
+- **Dragon Tamer** (`dragon_rider`): adult dragon ridden flight speed reduced by 5%.
+- **Stack Dragon** (`stack_dragon`): the "about to win" warning now appears above
+  250 stacks (was 300) and plays a dragon roar for every player; reaching 300
+  stacks still wins immediately.
+- **Sword Flight** (`sword_fly`): durability consumption increased by another 5%
+  (about +20.75% in total).
+
+### Removed
+
+- **Gold Rush** (`gold_rush`): removed from the hex pool; related code is commented
+  out. Hex totals stay at 151 (56 silver / 55 gold / 40 prismatic).
+
 ## 26.3-1.1.0 — 2026-12-03
 
 ### Added

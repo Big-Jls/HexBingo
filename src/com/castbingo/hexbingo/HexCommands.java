@@ -83,6 +83,25 @@ public final class HexCommands {
                         )
                   ))
          ));
+      // 服务器娘：打开 3×9 垃圾桶（T 键同一界面）
+      var0.getDispatcher()
+         .register(
+            Commands.literal("bingo")
+               .then(
+                  Commands.literal("tong")
+                     .executes(
+                        var0x -> {
+                           requireRunning(var0x.getSource());
+                           ServerPlayer var1 = var0x.getSource().getPlayerOrException();
+                           if (!HexEffects.openServerGirlTrash(var1)) {
+                              throw new SimpleCommandExceptionType(Component.translatable("hexbingo.msg.no_server_girl")).create();
+                           }
+
+                           return 1;
+                        }
+                     )
+               )
+         );
    }
 
    private static void requireRunning(CommandSourceStack var0) throws CommandSyntaxException {
