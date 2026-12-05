@@ -249,8 +249,9 @@ public final class HexManager {
                   return;
                }
 
-               String var17 = var2[2].toLowerCase(Locale.ROOT);
-               boolean var19 = var17.equals("bongo:hard");
+               // 海克斯模式只在显式携带 bongo:mayhem 设置时开启；
+               // 不再因为任务集是 bongo:hard 就隐式开启（修复普通 hard 对局被强制进入海克斯三选一）
+               boolean var19 = false;
 
                for (int var8 = 3; var8 < var2.length; var8++) {
                   for (String var12 : var2[var8].split(",")) {

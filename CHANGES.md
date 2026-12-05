@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.1-1.0.6-beta — 2026-12-05
+
+### Fixed
+
+- **Hex mode no longer starts implicitly with `bongo:hard`.** Hex augments
+  now only activate when the `bongo:mayhem` setting is passed explicitly,
+  matching the documented behaviour.
+
 ## 1.20.1-1.0.5-beta — 2026-12-01
 
 ### Changed
