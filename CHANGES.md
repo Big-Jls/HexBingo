@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## 26.3-1.2.1 — 2026-12-05
+
+### Fixed
+
+- **Hex mode no longer starts implicitly with `bongo:hard`.** Creating a game
+  with `/bingo create bongo:hard <settings>` previously enabled hex augments
+  automatically. Hex mode now only activates when the `bongo:mayhem` setting
+  is passed explicitly, matching the documented behaviour.
+
 ## 26.3-1.2.0 — 2026-12-03
 
 ### Added

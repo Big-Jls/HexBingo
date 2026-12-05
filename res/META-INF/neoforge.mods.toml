@@ -1,11 +1,11 @@
-modLoader = "javafml"
+﻿modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "Apache-2.0"
 issueTrackerURL = "https://github.com/Big-Jls/bingohex/issues"
 
 [[mods]]
 modId = "hexbingo"
-version = "26.3-1.2.0"
+version = "26.3-1.2.1"
 displayName = "Bingo: Hex Mayhem (Unofficial Addon)"
 displayURL = "https://github.com/Big-Jls/bingohex"
 authors = "Big_Jls, DeepSeek-v4.1-Flash-1017"
