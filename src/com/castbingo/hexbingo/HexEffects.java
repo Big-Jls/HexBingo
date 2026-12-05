@@ -1517,16 +1517,6 @@ public final class HexEffects {
       }
    }
 
-   public static void ensureNightVision(MinecraftServer var0) {
-      for (ServerPlayer var2 : var0.getPlayerList().getPlayers()) {
-         MobEffectInstance var3 = var2.getEffect(MobEffects.NIGHT_VISION);
-         if (var3 == null || !var3.isInfiniteDuration() || var3.isAmbient()) {
-            var2.removeEffect(MobEffects.NIGHT_VISION);
-            var2.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false, false));
-         }
-      }
-   }
-
    public static void tick(MinecraftServer var0) {
       long var1 = System.currentTimeMillis();
       TEMP_DAMAGE.entrySet().removeIf(var2 -> var2.getValue().until() < var1);
