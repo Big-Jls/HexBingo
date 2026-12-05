@@ -1567,16 +1567,6 @@ public final class HexEffects {
       }
    }
 
-   public static void ensureNightVision(MinecraftServer var0) {
-      for (ServerPlayer var2 : var0.getPlayerList().getPlayers()) {
-         MobEffectInstance var3 = var2.getEffect(MobEffects.NIGHT_VISION);
-         if (var3 == null || !var3.isInfiniteDuration() || var3.isAmbient()) {
-            var2.removeEffect(MobEffects.NIGHT_VISION);
-            var2.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false, false));
-         }
-      }
-   }
-
    public static void tick(MinecraftServer var0) {
       long var1 = System.currentTimeMillis();
       TEMP_DAMAGE.entrySet().removeIf(var2 -> var2.getValue().until() < var1);
@@ -12753,12 +12743,13 @@ public final class HexEffects {
       }
    }
 
-   // T 键：本局存在服务器娘时打开垃圾桶，否则维持吸铁石开关
+   // T 键：拥有吸铁石时优先开关吸铁石；没有吸铁石且场上有服务器娘时打开垃圾桶。
+   // （旧逻辑只要场上有服务器娘就抢占 T，导致吸铁石玩家无法开关，属于冲突 BUG）
    public static void onMagnetKey(ServerPlayer var0) {
-      if (serverGirlActive(var0)) {
-         openServerGirlTrash(var0);
-      } else {
+      if (hasHex(var0, "magnet")) {
          toggleMagnet(var0);
+      } else if (serverGirlActive(var0)) {
+         openServerGirlTrash(var0);
       }
    }
 

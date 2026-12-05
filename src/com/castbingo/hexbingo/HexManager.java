@@ -344,7 +344,7 @@ public final class HexManager {
       HexEffects.tickLockedSlots(var1);
       if (var1.getTickCount() % 20 == 0) {
          HexGameData var2 = HexGameData.get(var1);
-         HexEffects.ensureNightVision(var1);
+         // 夜视由 ReBongo 统一发放（默认开启，玩家可用 P 键自行关闭），这里不再强制覆盖
          updateBreakLock(var1);
          if (var2.mayhem()) {
             HexEffects.tick(var1);
