@@ -1,5 +1,12 @@
 # Changelog
 
+## 26.2-1.49.35 — 2026-12-06
+
+### Changed
+
+- Night vision is no longer force-applied by HexBingo; ReBongo now owns the
+  infinite night vision effect and players can toggle it with P.
+
 ## 26.2-1.49.34 — 2026-12-05
 
 ### Fixed
