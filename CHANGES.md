@@ -6,9 +6,9 @@
 
 - **T key conflict between Magnet and Server Girl's trash.** Previously, if
   any player in the game had the Server Girl hex, T opened the trash for
-  everyone, so players who owned Magnet could no longer toggle it. T now
-  toggles Magnet for players who own it; players without Magnet still open
-  the trash when Server Girl is in play, and `/bingo tong` always works.
+  everyone, so players who owned Magnet could no longer toggle it. The trash
+  now uses **O** (`hexbingo.key.trash`), and T is reserved for the Magnet
+  toggle only; `/bingo tong` always works.
 - Night vision is no longer force-applied by HexBingo; ReBongo now owns the
   infinite night vision effect and players can toggle it with P.
 

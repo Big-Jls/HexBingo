@@ -12743,16 +12743,6 @@ public final class HexEffects {
       }
    }
 
-   // T 键：拥有吸铁石时优先开关吸铁石；没有吸铁石且场上有服务器娘时打开垃圾桶。
-   // （旧逻辑只要场上有服务器娘就抢占 T，导致吸铁石玩家无法开关，属于冲突 BUG）
-   public static void onMagnetKey(ServerPlayer var0) {
-      if (hasHex(var0, "magnet")) {
-         toggleMagnet(var0);
-      } else if (serverGirlActive(var0)) {
-         openServerGirlTrash(var0);
-      }
-   }
-
    private static boolean serverGirlActive(ServerPlayer var0) {
       MinecraftServer var1 = var0.level().getServer();
       if (var1 == null || !Bingo.get(var1.overworld()).running()) {
