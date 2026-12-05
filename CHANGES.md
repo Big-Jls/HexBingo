@@ -10,7 +10,7 @@
   now uses **O** (`hexbingo.key.trash`), and T is reserved for the Magnet
   toggle only; `/bingo tong` always works.
 - Night vision is no longer force-applied by HexBingo; ReBongo now owns the
-  infinite night vision effect and players can toggle it with P.
+  infinite night vision effect and players can toggle it with N.
 
 ## 26.3-1.2.1 — 2026-12-05
 
