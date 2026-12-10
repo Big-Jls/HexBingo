@@ -18,6 +18,9 @@ An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 p
 ## Gameplay
 
 - During a match you are offered three hexes and pick one; it takes effect immediately.
+- **BingoWorld compatible (26.3-1.2.3+).** Hex teleports, structure/biome lookups
+  and maps follow the level chosen for the match, so they use the resource world
+  (`bingo_world:bingo_world`) instead of the real overworld when BingoWorld is installed.
 - Three-choice offers and refreshes exclude hexes already owned by a teammate and the three candidates already offered to a teammate (even before they pick). Direct grants (Ascension, Chaos Shift, Pandora, free pick, Mirror Hex) may duplicate a teammate's hex.
 - Default timing (adjustable in `config/hexbingo-local.toml`):
   - 1st: when you complete your first task (can be changed to the first completed Bingo line)
@@ -45,7 +48,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
 2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.2.0.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.3-1.2.6.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -101,7 +104,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Gear Upgrade | `forge_master` | Replace the tools and weapons in your inventory with random tiers of the same type. |
 | Whatever | `random_bingo` | Gives you a random bingo (completed ones included). |
 | Tribute to Love | `love_tribute` | Teleport to the nearest shipwreck. |
-| Nether Start | `ruined_portal` | Teleport to the nearest ruined portal. |
+| Nether Start | `nether_start` | Teleport to the Nether; `/tp`, `/bp` and `/bingo tp` stay locked until you return alive to the match world (overworld or resource world). Dying sends you back to the Nether. |
 | Ancient Ruins | `ancient_ruins` | Randomly spawn 4-15 suspicious gravel or suspicious sand near you. |
 | Sheep Sheep Sheep | `sheep_wool` | Killing a sheep additionally drops 2 wool of random colors. |
 | Portable Workbench | `portable_bench` | Gain "Portable Workbench": right-click to open a 3x3 crafting grid without placing a crafting table. |
@@ -178,7 +181,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Gaze Into the Abyss | `gaze_abyss` | Teleport to the nearest deep dark biome and find a safe spot inside its caves. |
 | Wildcard | `wildcard` | Randomly light up one cell on the Bingo card (shared by all teams). |
 | Destiny Dice | `destiny_dice` | Roll a die (revealed after an animation): complete a cell / remove an enemy cell / both complete a cell / reshuffle all cards. |
-| Great Migration | `great_migration` | All players are randomly teleported to overworld positions within 1000 blocks of each other. |
+| Great Migration | `great_migration` | All players are randomly teleported to positions in the match world (overworld or resource world) within 1000 blocks of each other. |
 | Dragon Tamer | `dragon_rider` | Gain a dragon egg; after placing it, it incubates for 3 minutes with a text-display countdown above it; if it falls, is pushed or teleports, incubation continues at the new position, but destroying it cancels incubation. The hatched baby dragon has a built-in growth bar (shown at the bottom of the screen); its size and flying speed grow with it and it becomes an adult after 15 minutes, right-click with food to speed it up. Baby dragons circle you, break blocks they pass through with drops (but never workstations/containers such as crafting tables, furnaces, anvils or smithing tables, nor obsidian, bedrock or portals), knock back creatures for 4 damage, never attack any player and are fully invulnerable. Once adult, right-click to open the saddle screen, insert a saddle and right-click again to ride: look to steer, W to fly forward, Space to rise, Shift to dismount. While ridden the dragon no longer phases through blocks — blocks it hits are smashed so it keeps flying (ores drop normally, any other block is destroyed without drops and hovering in place does not dig), and circling/natural block breaking pause. The adult dragon's ridden flight speed is reduced by 5%. |
 | Hatsune Miku | `mangrove_map` | Receive a map pointing to the nearest mangrove swamp biome. |
 | Blackstone Walker | `blackstone_walker` | Walk on lava like Frost Walker: the lava under your feet turns into temporary blackstone that melts back after a few seconds. |
@@ -186,7 +189,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Backpack Thief | `backpack_thief` | Gain 'Backpack Thief': right-click to randomly steal 3 items from the nearest enemy's inventory (bound skill items excluded). Cooldown 3 minutes. |
 | Near Line | `near_line` | When your team is 1 cell away from a bingo line, the whole team gains Haste II and Speed I. |
 | Sword Flight | `sword_fly` | Press R to fly by consuming sword durability (order: main hand → offhand → inventory → team backpack, always the lowest-tier sword first): a wooden sword flies about 8 seconds at full durability, gold 12s, stone 17s, iron 25s, diamond 37s, netherite 50s (durability cost +5% on top of the previous +15%). Flight speed ramps up with sword tier, never exceeding elytra speed; the sword being consumed is shown under your feet. |
-| Hidden Compartment | `hidden_pocket` | Opening a loot chest has a 3% chance to spawn an extra random loot chest near you. |
+| Hidden Compartment | `hidden_pocket` | Opening a loot chest has a 15% chance to spawn an extra random loot chest near you. |
 | Collector | `collector` | Your attacks instantly execute creatures and players whose current health is below 3% of their maximum. |
 | Fisherman | `fisherman` | Gain a fishing rod enchanted with Luck of the Sea X; fishing reels in anything except fish (same random item pool as Minion Master). |
 | It's Over! | `ended` | Killing the Ender Dragon immediately ends the current game with the killer's team winning; but in the End your team loses invulnerability — enderman, dragon and fall damage all apply normally (the Overworld and Nether are unaffected). |
@@ -249,7 +252,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.3-1.2.0 `
+.\build.ps1 -Version 26.3-1.2.6 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `

@@ -7,6 +7,8 @@ package com.castbingo.hexbingo;
 
 import io.github.noeppi_noeppi.mods.bongo.Bingo;
 import io.github.noeppi_noeppi.mods.bongo.data.Team;
+import io.github.noeppi_noeppi.mods.bongo.event.BingoStartEvent;
+import io.github.noeppi_noeppi.mods.bongo.event.BingoStopEvent;
 import io.github.noeppi_noeppi.mods.bongo.event.BingoTaskEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -67,6 +70,16 @@ public class HexEvents {
    }
 
    @SubscribeEvent
+   public void bingoStart(BingoStartEvent.Level var1) {
+      HexEffects.onGameStart(var1.getLevel());
+   }
+
+   @SubscribeEvent
+   public void bingoStop(BingoStopEvent.Level var1) {
+      HexEffects.onGameStop(var1.getLevel().getServer());
+   }
+
+   @SubscribeEvent
    public void itemToss(ItemTossEvent var1) {
       HexEffects.onItemToss(var1);
    }
@@ -79,7 +92,19 @@ public class HexEvents {
    @SubscribeEvent
    public void containerClose(PlayerContainerEvent.Close var1) {
       if (var1.getEntity() instanceof ServerPlayer var2) {
-         HexEffects.extractBoundItems(var2, var1.getContainer(), false);
+         // 延迟到下一 tick：Lootr 的槽位读取会触发 unpackLootTable → closeContainers，
+         // 在 Close 事件里同步读取会递归触发本事件并导致 StackOverflowError
+         AbstractContainerMenu var3 = var1.getContainer();
+         MinecraftServer var4 = var2.level().getServer();
+         if (var4 == null) {
+            HexEffects.extractBoundItems(var2, var3, false);
+         } else {
+            var4.execute(() -> {
+               if (!var2.hasDisconnected()) {
+                  HexEffects.extractBoundItems(var2, var3, false);
+               }
+            });
+         }
       }
    }
 
@@ -667,6 +692,7 @@ public class HexEvents {
    public void serverStopping(ServerStoppingEvent var1) {
       HexEffects.abortTrap(var1.getServer());
       HexEffects.abortSouls(var1.getServer());
+      HexEffects.onGameStop(var1.getServer());
    }
 
    @SubscribeEvent

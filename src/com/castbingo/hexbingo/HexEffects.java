@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
@@ -243,6 +244,8 @@ import net.minecraft.util.Prediction;
  */
 public final class HexEffects {
    private static final ThreadLocal<Boolean> THORNS = ThreadLocal.withInitial(() -> Boolean.FALSE);
+   // 防止在容器关闭事件里读取 Lootr 战利品槽位时，Lootr 关闭容器再次触发同一事件导致无限递归
+   private static final ThreadLocal<Boolean> EXTRACTING = ThreadLocal.withInitial(() -> Boolean.FALSE);
    private static final Map<UUID, HexEffects.Temp> TEMP_DAMAGE = new HashMap<>();
    private static final Map<UUID, HexEffects.Temp> TEMP_LIFESTEAL = new HashMap<>();
    private static final Map<UUID, Long> RTP_COOLDOWN = new HashMap<>();
@@ -400,6 +403,8 @@ public final class HexEffects {
    // 在地狱死亡后待处理的玩家：重生时送回地狱，死亡不算“活着返回主世界”
    private static final Set<UUID> NETHER_DIED = new HashSet<>();
    private static final Map<UUID, BlockPos> NETHER_DEATH_POS = new HashMap<>();
+   // 对局世界维度：BingoWorld 会把对局传送到资源世界，而 Bingo 数据仍保存在主世界
+   private static final Map<MinecraftServer, ResourceKey<Level>> GAME_LEVEL_KEYS = new WeakHashMap<>();
    private static final TagKey<Structure> ANCIENT_CITY = TagKey.create(
       Registries.STRUCTURE, Identifier.fromNamespaceAndPath("hexbingo", "ancient_city")
    );
@@ -833,14 +838,17 @@ public final class HexEffects {
          case "nearest_shipwreck": {
             MinecraftServer var17 = var0.level().getServer();
             if (var17 != null) {
-               teleportToStructure(
-                  var0,
-                  var17.overworld(),
-                  StructureTags.SHIPWRECK,
-                  "hexbingo.msg.love_tribute",
-                  "hexbingo.msg.love_tribute_none",
-                  "minecraft:shipwreck"
-               );
+               ServerLevel var18 = gameLevel(var0);
+               if (var18 != null) {
+                  teleportToStructure(
+                     var0,
+                     var18,
+                     StructureTags.SHIPWRECK,
+                     "hexbingo.msg.love_tribute",
+                     "hexbingo.msg.love_tribute_none",
+                     "minecraft:shipwreck"
+                  );
+               }
             }
             break;
          }
@@ -848,7 +856,7 @@ public final class HexEffects {
          case "nearest_ruined_portal": {
             MinecraftServer var17 = var0.level().getServer();
             if (var17 != null) {
-               ServerLevel var18 = var0.level().dimension() == Level.NETHER ? var17.getLevel(Level.NETHER) : var17.overworld();
+               ServerLevel var18 = var0.level().dimension() == Level.NETHER ? var17.getLevel(Level.NETHER) : gameLevel(var0);
                teleportToStructure(
                   var0,
                   var18 == null ? var17.overworld() : var18,
@@ -1611,7 +1619,7 @@ public final class HexEffects {
 
       for (ServerPlayer var5 : var0.getPlayerList().getPlayers()) {
          UUID var20 = var5.getUUID();
-         if (NETHER_SENT.contains(var20) && !NETHER_ESCAPED.contains(var20) && var5.level().dimension() == Level.OVERWORLD) {
+         if (NETHER_SENT.contains(var20) && !NETHER_ESCAPED.contains(var20) && !isNetherOrEnd(var5.level())) {
             NETHER_ESCAPED.add(var20);
             NETHER_ORIGIN.remove(var20);
             NETHER_DIED.remove(var20);
@@ -3113,10 +3121,59 @@ public final class HexEffects {
       return var2[var1.nextInt(var2.length)];
    }
 
+   /** BingoStartEvent.Level：记录本局实际使用的维度（BingoWorld 会把它换成资源世界）。 */
+   public static void onGameStart(ServerLevel var0) {
+      if (var0 != null && var0.getServer() != null) {
+         GAME_LEVEL_KEYS.put(var0.getServer(), var0.dimension());
+         HexBingo.LOGGER.info("HexBingo match world: {}", var0.dimension().identifier());
+      }
+   }
+
+   /** BingoStopEvent.Level / 服务器关闭：清理对局维度，避免下一局之前误用旧维度。 */
+   public static void onGameStop(MinecraftServer var0) {
+      if (var0 != null) {
+         GAME_LEVEL_KEYS.remove(var0);
+      }
+   }
+
+   /** 下界/末地不是对局主世界；BingoWorld 的资源世界属于主世界类维度。 */
+   private static boolean isNetherOrEnd(Level var0) {
+      return var0.dimension().equals(Level.NETHER) || var0.dimension().equals(Level.END);
+   }
+
+   /**
+    * 海克斯应作用的“对局世界”。
+    * 26.3 起 BingoWorld 会把对局传送到独立的资源世界（bingo_world:bingo_world），
+    * 但 Bingo 的数据仍存在主世界，所以不能直接拿 server.overworld() 当传送/定位目标。
+    */
+   private static ServerLevel gameLevel(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 == null) {
+         return var0.level() instanceof ServerLevel var2 ? var2 : null;
+      }
+
+      ResourceKey<Level> var2 = GAME_LEVEL_KEYS.get(var1);
+      if (var2 != null) {
+         ServerLevel var3 = var1.getLevel(var2);
+         if (var3 != null) {
+            return var3;
+         }
+      }
+
+      if (var0.level() instanceof ServerLevel var3 && !isNetherOrEnd(var3)) {
+         return var3;
+      }
+
+      return var1.overworld();
+   }
+
    private static void nearestVillage(ServerPlayer var0) {
       MinecraftServer var1 = var0.level().getServer();
       if (var1 != null) {
-         ServerLevel var2 = var1.overworld();
+         ServerLevel var2 = gameLevel(var0);
+         if (var2 == null) {
+            return;
+         }
          if (handleExiledStructure(var0, var2, StructureTags.VILLAGE, "minecraft:village")) {
             return;
          }
@@ -3160,7 +3217,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var2 = var1.overworld();
+      ServerLevel var2 = gameLevel(var0);
+      if (var2 == null) {
+         return;
+      }
+
       Pair<BlockPos, Holder<Biome>> var3 = var2.findClosestBiome3d(var0x -> var0x.is(Biomes.DEEP_DARK), var0.blockPosition(), 12800, 32, 96);
       if (var3 == null) {
          BlockPos var5 = createArtificialDeepDark(var2, var0, 500);
@@ -3216,7 +3277,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var2 = var1.overworld();
+      ServerLevel var2 = gameLevel(var0);
+      if (var2 == null) {
+         return;
+      }
+
       if (handleExiledStructure(var0, var2, PILLAGER_OUTPOST, "minecraft:pillager_outpost")) {
          return;
       }
@@ -3314,7 +3379,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var2 = var1.overworld();
+      ServerLevel var2 = gameLevel(var0);
+      if (var2 == null) {
+         return;
+      }
+
       Pair<BlockPos, Holder<Biome>> var3 = var2.findClosestBiome3d(var0x -> var0x.is(Biomes.CHERRY_GROVE), var0.blockPosition(), 12800, 32, 96);
       if (var3 == null) {
          BlockPos var6 = createArtificialBiome(var2, var0, 500, "minecraft:cherry_grove", "cherry");
@@ -3343,7 +3412,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var2 = var1.overworld();
+      ServerLevel var2 = gameLevel(var0);
+      if (var2 == null) {
+         return;
+      }
+
       if (handleExiledStructure(var0, var2, ABANDONED_CAMP, "minecraft:abandoned_camp")) {
          return;
       }
@@ -3377,7 +3450,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var2 = var1.overworld();
+      ServerLevel var2 = gameLevel(var0);
+      if (var2 == null) {
+         return;
+      }
+
       Pair<BlockPos, Holder<Biome>> var3 = var2.findClosestBiome3d(var0x -> var0x.is(Biomes.PALE_GARDEN), var0.blockPosition(), 12800, 32, 96);
       if (var3 == null) {
          BlockPos var6 = createArtificialBiome(var2, var0, 500, "minecraft:pale_garden", "pale");
@@ -3412,7 +3489,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var2 = var1.overworld();
+      ServerLevel var2 = gameLevel(var0);
+      if (var2 == null) {
+         return;
+      }
+
       Pair<BlockPos, Holder<Biome>> var3 = var2.findClosestBiome3d(var0x -> var0x.is(Biomes.MANGROVE_SWAMP), var0.blockPosition(), 12800, 32, 96);
       if (var3 == null) {
          BlockPos var6 = createArtificialBiome(var2, var0, 500, "minecraft:mangrove_swamp", "mangrove");
@@ -3663,7 +3744,7 @@ public final class HexEffects {
          return null;
       } else {
          boolean var2 = var0.level().dimension() == Level.NETHER;
-         ServerLevel var3 = var2 ? var1.getLevel(Level.NETHER) : var1.overworld();
+         ServerLevel var3 = var2 ? var1.getLevel(Level.NETHER) : gameLevel(var0);
          if (var3 == null) {
             return null;
          } else {
@@ -4546,10 +4627,12 @@ public final class HexEffects {
    private static BlockPos originPos(TeleportOrigin var0, ServerLevel var1) {
       double var2 = var0.x();
       double var4 = var0.z();
-      if (var0.dimension().equals(Level.OVERWORLD) && var1.dimension().equals(Level.NETHER)) {
+      boolean var6 = var0.dimension().equals(Level.NETHER);
+      boolean var7 = var1.dimension().equals(Level.NETHER);
+      if (!var6 && var7) {
          var2 /= 8.0;
          var4 /= 8.0;
-      } else if (var0.dimension().equals(Level.NETHER) && var1.dimension().equals(Level.OVERWORLD)) {
+      } else if (var6 && !var7) {
          var2 *= 8.0;
          var4 *= 8.0;
       }
@@ -4831,7 +4914,7 @@ public final class HexEffects {
    // 九九八十一难：定位或生成试炼大厅并安全传送
    private static void teleportTrialChambers(ServerPlayer var0) {
       MinecraftServer var6 = var0.level().getServer();
-      ServerLevel var1 = var6 == null ? null : var6.overworld();
+      ServerLevel var1 = var6 == null ? null : gameLevel(var0);
       if (var1 == null) {
          return;
       }
@@ -6556,7 +6639,11 @@ public final class HexEffects {
    private static void locateEndPortal(ServerPlayer var0) {
       MinecraftServer var1 = var0.level().getServer();
       if (var1 != null) {
-         ServerLevel var2 = var1.overworld();
+         ServerLevel var2 = gameLevel(var0);
+         if (var2 == null) {
+            return;
+         }
+
          BlockPos var3 = new BlockPos(var0.getBlockX(), var0.getBlockY(), var0.getBlockZ());
          BlockPos var4 = var2.findNearestMapStructure(StructureTags.EYE_OF_ENDER_LOCATED, var3, 100, false);
          if (var4 == null) {
@@ -7289,14 +7376,28 @@ public final class HexEffects {
    }
 
    public static void tickBoundItems(ServerPlayer var0) {
-      extractBoundItems(var0, var0.containerMenu, true);
+      // 只扫描玩家自己的背包界面；远程容器在关闭时统一提取，避免读取槽位触发
+      // Lootr 的 unpackLootTable → closeContainers → 再次触发 Close 事件
+      if (var0.containerMenu == var0.inventoryMenu) {
+         extractBoundItems(var0, var0.containerMenu, true);
+      }
    }
 
    public static void extractBoundItems(ServerPlayer var0, AbstractContainerMenu var1, boolean var2sync) {
-      if (var1 == null) {
+      if (var1 == null || EXTRACTING.get()) {
          return;
       }
 
+      EXTRACTING.set(Boolean.TRUE);
+
+      try {
+         extractBoundItems0(var0, var1, var2sync);
+      } finally {
+         EXTRACTING.set(Boolean.FALSE);
+      }
+   }
+
+   private static void extractBoundItems0(ServerPlayer var0, AbstractContainerMenu var1, boolean var2sync) {
       boolean var2 = false;
 
       for (int var3 = 0; var3 < var1.slots.size(); var3++) {
@@ -9080,7 +9181,7 @@ public final class HexEffects {
          int var2 = var0.getBlockX();
          int var3 = var0.getBlockZ();
          BlockPos var4 = null;
-         if (var1.dimension() == Level.OVERWORLD) {
+         if (!isNetherOrEnd(var1)) {
             var4 = findCaveNear(var1, var2, var3, 24);
 
             if (var4 == null) {
@@ -9236,7 +9337,11 @@ public final class HexEffects {
          return;
       }
 
-      ServerLevel var3 = var2.overworld();
+      ServerLevel var3 = gameLevel(var0);
+      if (var3 == null) {
+         return;
+      }
+
       ThreadLocalRandom var4 = ThreadLocalRandom.current();
       double var5 = var0.getX();
       double var6 = var0.getZ();
@@ -12439,6 +12544,21 @@ public final class HexEffects {
       return SHRINK_UNTIL.containsKey(var0.getUUID());
    }
 
+   /** 重生/跨维度后 transient 属性会丢失：缩小术仍在计时内时重新贴上缩小属性。 */
+   public static void reapplyShrink(ServerPlayer var0) {
+      Long var1 = SHRINK_UNTIL.get(var0.getUUID());
+      if (var1 == null) {
+         return;
+      }
+
+      if (System.currentTimeMillis() >= var1) {
+         SHRINK_UNTIL.remove(var0.getUUID());
+         applyShrinkModifiers(var0, false);
+      } else {
+         applyShrinkModifiers(var0, true);
+      }
+   }
+
    public static void tickShrinks(MinecraftServer var0) {
       if (SHRINK_UNTIL.isEmpty()) {
          return;
@@ -12987,9 +13107,9 @@ public final class HexEffects {
       return true;
    }
 
-   // 隐藏夹层：开战利品箱有 3% 概率在身边生成一个随机战利品箱（HexEvents 右键战利品箱时调用）
+   // 隐藏夹层：开战利品箱有 15% 概率在身边生成一个随机战利品箱（HexEvents 右键战利品箱时调用）
    public static void tryHiddenPocket(ServerPlayer var0) {
-      if (ThreadLocalRandom.current().nextDouble() < 0.03) {
+      if (ThreadLocalRandom.current().nextDouble() < 0.15) {
          spawnVanillaLootChest(var0);
          var0.sendSystemMessage(Component.translatable("hexbingo.msg.hidden_pocket").withStyle(ChatFormatting.GOLD));
       }

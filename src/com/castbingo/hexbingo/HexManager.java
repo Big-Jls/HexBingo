@@ -1073,6 +1073,7 @@ public final class HexManager {
 
          if (HexGameData.get(var3).mayhem()) {
             HexEffects.reapply(var1);
+            HexEffects.reapplyShrink(var1);
             HexEffects.ensureFae(var1);
             HexEffects.ensureQuestItems(var1);
             HexEffects.syncSealsTo(var3, var1);
@@ -1094,6 +1095,7 @@ public final class HexManager {
 
          if (HexGameData.get(var3).mayhem()) {
             HexEffects.reapply(var1);
+            HexEffects.reapplyShrink(var1);
             HexEffects.ensureFae(var1);
             HexEffects.ensureQuestItems(var1);
             HexEffects.syncSealsTo(var3, var1);
@@ -1112,6 +1114,7 @@ public final class HexManager {
          if (var3 != null && HexGameData.get(var3).mayhem()) {
             // 跨维度后重贴属性与效果：万用瞄准镜等 transient 属性不会自动恢复
             HexEffects.reapply(var1);
+            HexEffects.reapplyShrink(var1);
             HexEffects.ensureFae(var1);
          }
       }

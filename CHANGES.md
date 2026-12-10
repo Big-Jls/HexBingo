@@ -1,5 +1,53 @@
 ﻿# Changelog
 
+## 26.3-1.2.6 — 2026-12-11
+
+### Changed
+
+- **Hidden Compartment (`hidden_pocket`)**: trigger chance increased from 3% to 15%.
+
+## 26.3-1.2.5 — 2026-12-11
+
+### Fixed
+
+- **StackOverflowError crash when closing Lootr containers.** Reading a slot in
+  `PlayerContainerEvent.Close` triggers Lootr's `unpackLootTable`, which closes
+  the player's container and fires the same event again, recursing until the
+  server crashes. Bound-item extraction now runs one tick after the close, skips
+  remote containers during the periodic inventory scan, and has a re-entrancy
+  guard.
+
+## 26.3-1.2.4 — 2026-12-11
+
+### Fixed
+
+- **Shrink (`shrink`) no longer ends on death/respawn.** Transient scale,
+  block/entity interaction range and jump strength modifiers are lost when a
+  player respawns (including after `/kill`). HexBingo now reapplies them while
+  the 60-second shrink timer is still active, and also after dimension changes.
+
+## 26.3-1.2.3 — 2026-12-10
+
+### Fixed
+
+- **Hex teleports, structure lookups and maps now follow the Bingo resource
+  world.** With BingoWorld installed, the game runs in
+  `bingo_world:bingo_world`, but HexBingo still used `server.overworld()` as the
+  destination. Hexes such as Village Road, Gaze into the Abyss, Pillager
+  Outpost, Cherry Grove, Camping, Trial Chambers, Love Tribute, Nether Start,
+  Great Migration, Pale Garden Map, Mangrove Map and Travel Frog could teleport
+  players into the real overworld, generate structures/biomes there, or hand out
+  maps bound to the overworld. HexBingo now records the level chosen at
+  `BingoStartEvent.Level` and resolves all teleport/structure/biome/map targets
+  against that level, so the resource world is used when BingoWorld is active.
+- **Nether Start** (`nether_start`) now treats any non-nether/non-end level
+  (including the resource world) as a successful escape, so `/tp`, `/bp` and
+  `/bingo tp` are no longer locked for the rest of the game after returning.
+- **Journey Core** (`journey_core`) now uses the same overworld-like check, so
+  it searches the Y=-50 cave layer again inside the resource world.
+- Exile structure-map fallback and nether coordinate scaling now work with
+  custom overworld-like dimensions.
+
 ## 26.3-1.2.2 — 2026-12-06
 
 ### Fixed
