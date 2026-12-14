@@ -18,6 +18,7 @@ import com.castbingo.hexbingo.network.HexListPayload;
 import com.castbingo.hexbingo.network.HexMagnetTogglePayload;
 import com.castbingo.hexbingo.network.HexTrashPayload;
 import com.castbingo.hexbingo.network.HexMidasPayload;
+import com.castbingo.hexbingo.network.HexAllInPayload;
 import com.castbingo.hexbingo.network.HexMirrorPayload;
 import com.castbingo.hexbingo.network.HexMirrorPickPayload;
 import com.castbingo.hexbingo.network.HexOfferPayload;
@@ -104,7 +105,7 @@ public final class HexBingo {
          .playToClient(
             HexOfferPayload.TYPE,
             HexOfferPayload.STREAM_CODEC,
-            (var0, var1x) -> var1x.enqueueWork(() -> HexClient.open(var0.rewardIndex(), var0.ids(), var0.refreshAvailable()))
+            (var0, var1x) -> var1x.enqueueWork(() -> HexClient.open(var0.rewardIndex(), var0.ids(), var0.refreshes()))
          )
          .playToServer(HexSelectPayload.TYPE, HexSelectPayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {
             if (var1x.player() instanceof ServerPlayer var2) {
@@ -160,6 +161,11 @@ public final class HexBingo {
          .playToServer(HexMidasPayload.TYPE, HexMidasPayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {
             if (var1x.player() instanceof ServerPlayer var2) {
                HexEffects.castMidas(var2);
+            }
+         }))
+         .playToServer(HexAllInPayload.TYPE, HexAllInPayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {
+            if (var1x.player() instanceof ServerPlayer var2) {
+               HexEffects.castAllIn(var2);
             }
          }))
          .playToClient(HexMirrorPayload.TYPE, HexMirrorPayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> HexClient.openMirror(var0.ids())))

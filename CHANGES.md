@@ -1,5 +1,80 @@
 ﻿# Changelog
 
+## 26.3-1.3.0 — 2026-12-14
+
+### Added
+
+- **Ore Sense (`ore_sense`, silver)**: mining stone-type blocks (stone,
+  deepslate, cobblestone, granite, diorite, andesite, tuff, calcite) has a 5%
+  chance to drop 1 extra random ore (raw iron / raw copper / raw gold / coal /
+  diamond / emerald / lapis lazuli / redstone).
+- **All In (`all_in`, prismatic)**: press I to spend 4 gold blocks + 2 diamond
+  blocks for a 50% chance to gain a random gold hex, otherwise you randomly lose
+  one hex you own. The real loss chance scales with the number of hexes you own
+  (up to 90%) and is intentionally not mentioned in the description. Losing a
+  hex rebuilds the remaining hexes: only attributes, permanent effects, skill
+  items and pets are re-applied. Every "on-acquire" side effect is skipped — all
+  teleports, airdrops, reward/item/hex/enchant grants, task or board changes,
+  other players' inventory changes and world events — so a loss can never replay
+  them.
+- Hex counts are now 57 silver / 56 gold / 41 prismatic (154 total).
+
+## 26.3-1.2.9 — 2026-12-14
+
+### Added
+
+- **Kleptomania (`steal_omen`, prismatic)**: hitting the same creature twice
+  within 4 seconds (each hit for more than 6 damage) steals a random reward:
+  - 15%: a splash potion with a random effect, level and duration (2-999 each)
+    plus 1-64 gold blocks;
+  - 15%: one random item from a random player in another team;
+  - 70%: 2-5 random items from the same weighted pool as Pet Master (also the
+    fallback when nothing can be stolen).
+  Each creature has a 30 second cooldown. Hex counts are now 56 silver / 56 gold
+  / 40 prismatic (152 total).
+
+## 26.3-1.2.8 — 2026-12-14
+
+### Changed
+
+- **Hex selection refresh**: every three-choice offer now comes with 1 built-in
+  refresh. Refreshing only rerolls the three candidates and keeps each card's
+  quality (silver stays silver, prismatic stays prismatic). The button is always
+  present at the bottom of the selection screen, shows the remaining count, and
+  is greyed out and unclickable once it reaches 0.
+- **Ultimate Refresh (`ultimate_refresh`)**: now grants one extra refresh on top
+  of the built-in one (2 total for the next selection); the 2 loot chests are
+  unchanged. Charges are settled when the next offer appears.
+
+### Notes
+
+- Forge Master (`inventor`) reviewed: no Fortune bias is hard-coded. The grant
+  path only rolls enchantments the item can actually take, and a vanilla
+  pickaxe has just 5 candidates (Efficiency / Fortune / Silk Touch / Unbreaking
+  / Mending), so Fortune naturally shows up on roughly 46% of pickaxes.
+  Behaviour intentionally left unchanged.
+
+## 26.3-1.2.7 — 2026-12-14
+
+### Changed
+
+- **Gold Rush (`sand_gold`)**: drop chance increased from 3% to 13.33%.
+- **Delivery Arrived (`airdrop`)**: now airdrops 5-9 loot chests above the player
+  instead of 1; chests prefer air blocks in a 7x7 area 4-9 blocks above.
+- **Iron Chain (`chain_master`)**: base chance increased from 1% to 3%
+  (+0.1% per completed task, cap 50% unchanged).
+- **The World! (`the_world`)**: downgraded from prismatic to gold.
+- **Corrupt Backpacks (`corrupt_inventory`)**: now a right-click skill item
+  (rotten flesh) with an 8-minute cooldown; corrupts 5-10 items of one random
+  player in every other team instead of 5.
+- **Crown Me King (`crown_me_king`)**: beacon message now includes the full
+  XYZ coordinates (Y added).
+
+### Docs
+
+- Hex counts are now 56 silver / 56 gold / 39 prismatic (151 total); README,
+  README.en and CHANGES updated.
+
 ## 26.3-1.2.6 — 2026-12-11
 
 ### Changed

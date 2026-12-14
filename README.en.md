@@ -13,7 +13,7 @@
 
 ## What is this
 
-An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **151 hex augments**: 56 silver / 55 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
+An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **154 hex augments**: 57 silver / 56 gold / 41 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
 
 ## Gameplay
 
@@ -29,7 +29,8 @@ An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 p
   - 4th: 15 minutes into the match, always prismatic
 - Some hexes grant right-click skill items (for example Chaos Mind, You Cannot Touch Me, Rush Rush Rush). They have their own cooldowns and cannot be dropped or stored in containers.
 - Rush Rush Rush is a 5-second automatic dash: no forward key needed, steer with your view and keep the cast height; blocks in a 3×3 area along the path drop, obsidian or bedrock stops it, then it enters a 30-second cooldown.
-- The Ultimate Refresh button appears at the bottom of the selection screen only while you own that hex and still have charges. Each acquisition gives one use, it can be saved for a later selection, and it is cleared when the match ends.
+- Every three-choice offer comes with **1 refresh**: it only rerolls the three candidates and keeps their colors (silver stays silver, prismatic stays prismatic). The button is always shown at the bottom of the selection screen; once the count reaches 0 it shows 0 and is greyed out.
+- Ultimate Refresh adds **+1 refresh** on top of the default 1 (2 total for that selection) and grants 2 loot chests. The extra refresh is settled when the next offer appears; losing that hex discards any unsettled charge, and it is cleared when the match ends.
 - Hexes come in three tiers: silver leans toward basic stats/resources, gold toward tactical abilities, prismatic toward powerful or rule-changing effects.
 
 ## Requirements
@@ -61,6 +62,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | **T** | Toggle the magnet item pickup; if someone in this game has Server Girl, open the 3×9 trash instead |
 | **R** | Toggle sword flight (after obtaining the matching hex) |
 | **G** | Midas Touch: convert offhand items into gold ingots (after obtaining the matching hex) |
+| **I** | All In: spend 4 gold blocks + 2 diamond blocks to gamble for a random gold hex (after obtaining the matching hex) |
 
 | Command | Permission | Description |
 |---|---|---|
@@ -98,7 +100,8 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Flying Cat Cult | `cat_cult` | Summon every cat variant around you. |
 | Dog Squad | `dog_squad` | Summon every wolf variant around you. |
 | Out of Service | `jam_bp` | Gain Out of Service: right-click to disable enemy /bp for 3 minutes. 9 minute cooldown. |
-| Gold Rush | `sand_gold` | Mining sand has a 3% chance to drop a gold nugget. |
+| Gold Rush | `sand_gold` | Mining sand has a 13.33% chance to drop a gold nugget. |
+| Ore Sense | `ore_sense` | Mining stone-type blocks has a 5% chance to drop 1 extra random ore (raw iron, raw copper, raw gold, coal, diamond, emerald, lapis lazuli, redstone). |
 | Eye Taxi | `eye_taxi` | Your thrown eyes of ender no longer shatter. |
 | Flowers on the Way | `flowers_walk` | Flowers grow on grass blocks you walk over. |
 | Gear Upgrade | `forge_master` | Replace the tools and weapons in your inventory with random tiers of the same type. |
@@ -134,7 +137,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Omen Compatible | `bad_omen` | Gain one level of Bad Omen every 30 seconds, up to level III. |
 | Brother, You Smell Great | `sniffer_egg` | Gain a sniffer egg; place it on moss to hatch it. |
 
-### Gold (55)
+### Gold (56)
 
 | Name | id | Effect |
 |---|---|---|
@@ -169,11 +172,11 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Magnet | `magnet` | All dropped items within 16 blocks fly toward you. Press T to toggle. |
 | 3-Sided Die | `dice_roll` | Every 5 minutes roll a d6 (a dice animation plays before the result is revealed): above 3 grants Speed II for 4 minutes, below 3 grants Slowness I for 4 minutes, and 3 roots you for 6 seconds. |
 | Louis XVI | `louis_xvi` | The first mob you kill is guaranteed to drop 1 of its heads. |
-| Delivery Arrived | `airdrop` | Airdrop a chest above you filled with loot from a random vanilla chest loot table. |
+| Delivery Arrived | `airdrop` | Airdrop 5-9 chests above you filled with loot from random vanilla chest loot tables. |
 | Sea God | `sea_god` | Gain an enchanted trident (Loyalty III, Channeling I, Mending I) that returns when thrown. |
 | Totem Wholesale | `totem_bulk` | Gain 3 Totems of Undying. While holding one, you can take damage, so the 'Postmortal' advancement can be completed. |
 | Ender Slayer | `ender_slayer` | Killing an Enderman has a 3% chance to drop an enchanted book: Silk Touch I, Mending I or Infinity I. |
-| Ultimate Refresh | `ultimate_refresh` | Your next hex selection can be refreshed one extra time, and you immediately gain 2 loot chests. |
+| Ultimate Refresh | `ultimate_refresh` | Every three-choice offer already includes 1 quality-preserving refresh; taking this gives your next selection one extra refresh and 2 loot chests. |
 | Auto Smelt | `auto_smelt` | Mining ores automatically smelts the drops and grants extra experience. |
 | Task Shield | `task_shield` | Protect your team's 3 highest-weight tasks; other hexes can no longer push them back, lock, swap, recast or seal them. |
 | Midas Touch | `midas_touch` | Press G to turn your offhand item into the same amount of gold ingots (valuables excluded). Cooldown 1 minute. |
@@ -193,12 +196,13 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Collector | `collector` | Your attacks instantly execute creatures and players whose current health is below 3% of their maximum. |
 | Fisherman | `fisherman` | Gain a fishing rod enchanted with Luck of the Sea X; fishing reels in anything except fish (same random item pool as Minion Master). |
 | It's Over! | `ended` | Killing the Ender Dragon immediately ends the current game with the killer's team winning; but in the End your team loses invulnerability — enderman, dragon and fall damage all apply normally (the Overworld and Nether are unaffected). |
+| The World! | `the_world` | Gain the "The World" time-stop skill; right-click to stop time for 8 seconds so only you can move. Cooldown: 3 minutes. |
 
-### Prismatic (40)
+### Prismatic (39)
 
 | Name | id | Effect |
 |---|---|---|
-| Iron Chain | `chain_master` | Each completed team task gives a 1% + 0.1% per-completed-task chance (max 50%) to complete 1 adjacent task. |
+| Iron Chain | `chain_master` | Each completed team task gives a 3% + 0.1% per-completed-task chance (max 50%) to complete 1 adjacent task. |
 | I Really Want It | `want_lots_items` | Gain 30 random items (same weighted pool as the Minion Master pet). |
 | Greatest Utility Scope | `scope_3` | Gain +9 block interaction range and +9 entity interaction range. Stacks with other scopes. |
 | Server Girl | `server_girl` | Every 3 minutes, sweeps dropped items and hostile mobs within 32 blocks of every player (hostile mobs become spawn eggs) into a 3×9 `/bingo tong` trash; empty slots are filled with random items (1-32). Press T to open it too. |
@@ -222,8 +226,9 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Chaos Shift | `chaos_shift` | Gain two random hexes. |
 | CV Engineer | `task_copy` | Randomly copies a task an opponent has completed but your team has not; in Lockout mode, directly claims that slot instead. |
 | Dimensional Banish | `nether_banish` | Banish one player from each enemy team to a random place in the Nether for 1 minute. Cooldown: 8 minutes. |
-| The World! | `the_world` | Gain the "The World" time-stop skill; right-click to stop time for 8 seconds so only you can move. Cooldown: 3 minutes. |
-| Corrupt Backpacks | `corrupt_inventory` | For every team except yours, 5 random items of one random player turn into rotten flesh. |
+| Corrupt Backpacks | `corrupt_inventory` | Gain 'Corrupt Backpacks': right-click to turn 5-10 items of one random player in every other team into rotten flesh. Cooldown 8 minutes. |
+| Kleptomania | `steal_omen` | Hitting the same creature twice within 4 seconds (each hit above 6 damage) randomly steals: a splash potion (random effect, level and duration) plus 1-64 gold blocks, one item from a random other-team player (15%), or 2-5 random items from the same pool as Pet Master (70%). 30s cooldown per creature. |
+| All In | `all_in` | Press I: spend 4 gold blocks + 2 diamond blocks for a 50% chance to gain a random gold hex; otherwise you randomly lose a hex you own. |
 | Black Market | `black_market` | The next time you open a villager trade screen, that villager reaches max level and you gain Hero of the Village II permanently. |
 | Demon Pact | `demon_pact` | Permanently lose 10 max health, but you can take damage; gain a full set of randomly enchanted iron armor and immediately complete the highest-weight Bingo task. |
 | Mind Control | `mind_control` | Gain 'Mind Control': right-click to control one enemy for 15 seconds — you stand still and steer the target's movement with WASD. Cooldown 5 minutes. |

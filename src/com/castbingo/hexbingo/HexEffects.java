@@ -165,6 +165,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
@@ -296,7 +297,7 @@ public final class HexEffects {
    );
    private static final Map<UUID, Holder<MobEffect>> SONG_BUFFS = new HashMap<>();
    // 间谍：一次性使用标记由 HexGameData 持久化（跨重启保留）
-   private static final Set<String> BOUND_ITEM_NAMES = Set.of("转到我眩晕了", "ok回力镖", "玻璃大炮锁定槽", "中国人会飞·鞘翅", "中国人会飞·烟花", "和我一起困在这里", "精怪魔法", "冲冲冲", "随身工作台", "便携熔炉", "The World", "维度放逐", "对方不在服务区", "海神", "你摸不到", "混沌智", "目标封锁", "致盲", "蝙蝠形态", "精神控制", "矿物透视", "镜像复制", "空白格", "缩小术", "背包小偷", "钓鱼佬", "潘是对的", "封印", "全是我的");
+   private static final Set<String> BOUND_ITEM_NAMES = Set.of("转到我眩晕了", "ok回力镖", "玻璃大炮锁定槽", "中国人会飞·鞘翅", "中国人会飞·烟花", "和我一起困在这里", "精怪魔法", "冲冲冲", "随身工作台", "便携熔炉", "The World", "维度放逐", "对方不在服务区", "海神", "你摸不到", "混沌智", "目标封锁", "致盲", "蝙蝠形态", "精神控制", "矿物透视", "镜像复制", "空白格", "缩小术", "背包小偷", "腐蚀背包", "梭哈", "钓鱼佬", "潘是对的", "封印", "全是我的");
    private static final Identifier WILDCARD_TEXTURE = Identifier.fromNamespaceAndPath("hexbingo", "textures/gui/wildcard.png");
    private static final String BLACK_MARKET_USED_TAG = "hexbingo_black_market_used";
    private static final Map<UUID, Long> DICE_NEXT = new HashMap<>();
@@ -515,6 +516,100 @@ public final class HexEffects {
    private static final Map<UUID, Long> SHRINK_COOLDOWN = new HashMap<>();
    // 背包小偷
    private static final Map<UUID, Long> THIEF_COOLDOWN = new HashMap<>();
+   // 腐蚀背包
+   private static final Map<UUID, Long> CORRUPT_COOLDOWN = new HashMap<>();
+   // 行窃预兆：目标生物 30 秒冷却；键为「攻击者:目标」的上一次达标命中时间
+   private static final Map<UUID, Long> STEAL_OMEN_COOLDOWN = new HashMap<>();
+   private static final Map<String, Long> STEAL_OMEN_LAST_HIT = new HashMap<>();
+   private static final long STEAL_OMEN_COOLDOWN_MS = 30000L;
+   private static final long STEAL_OMEN_WINDOW_MS = 4000L;
+   // 矿脉嗅觉：可触发的石头类方块与随机矿石
+   private static final Set<Block> ORE_SENSE_BLOCKS = Set.of(
+      Blocks.STONE,
+      Blocks.DEEPSLATE,
+      Blocks.COBBLESTONE,
+      Blocks.COBBLED_DEEPSLATE,
+      Blocks.GRANITE,
+      Blocks.DIORITE,
+      Blocks.ANDESITE,
+      Blocks.TUFF,
+      Blocks.CALCITE
+   );
+   private static final Set<Item> ORE_SENSE_DROPS = Set.of(
+      Items.RAW_IRON, Items.RAW_COPPER, Items.RAW_GOLD, Items.COAL, Items.DIAMOND, Items.EMERALD, Items.LAPIS_LAZULI, Items.REDSTONE
+   );
+   /**
+    * 梭哈赌输重建剩余海克斯时跳过的「获得即结算」效果。
+    * 只重放属性/永久效果/技能物品/宠物这类 clearAll 会清掉、必须补回的状态；
+    * 传送、奖励、改任务、改别人背包这类一次性副作用一律不重放。
+    */
+   private static final Set<String> ALL_IN_SKIP_REPLAY = Set.of(
+      // 传送类：重放会把玩家再传一次
+      "wormhole",
+      "nearest_village",
+      "nearest_shipwreck",
+      "nearest_ruined_portal",
+      "gaze_abyss",
+      "pillager_outpost",
+      "cherry_grove",
+      "camping",
+      "ancient_ruins",
+      "nether_start",
+      "star_voyage",
+      "trial_chambers",
+      "journey_core",
+      "great_migration",
+      // 奖励类：箱子、物品、经验、海克斯、附魔
+      "airdrop",
+      "ultimate_refresh",
+      "random_enchant",
+      "random_items",
+      "random_wood",
+      "random_spawn_eggs",
+      "xp_lapis",
+      "seed_gift",
+      "sniffer_egg",
+      "loot_hunter",
+      "grant_random_hex",
+      "extra_choice",
+      "quality_up",
+      "forge_master",
+      "dechi_song",
+      "reroll_hexes",
+      "black_market",
+      "totem_bulk",
+      "louis_xvi",
+      "pale_garden_map",
+      "mangrove_map",
+      "end_portal_locator",
+      "absorption_respawn",
+      "backpack_item",
+      "teleports",
+      // 任务/棋盘/其他玩家副作用
+      "task_complete",
+      "random_bingo",
+      "task_copy",
+      "reroll_tasks",
+      "swap_tasks",
+      "task_shield",
+      "mushroom_scout",
+      "snow_pumpkin",
+      "common_wealth",
+      "chaos_shift",
+      "amnesia",
+      "wildcard",
+      "cell_swap",
+      "advance_victory",
+      "is_it_over",
+      "day_night_flip",
+      "meteor",
+      "lock_hexes",
+      "inventory_transform",
+      "card_shuffle",
+      "card_recast",
+      "destiny_dice",
+      "ascetic"
+   );
    // 潘是对的：一次性全队重掷标记
    private static final Set<UUID> PAN_USED = new HashSet<>();
    // 封印：被永久封印的任务下标由 HexGameData 持久化（跨重启保留）
@@ -1095,7 +1190,11 @@ public final class HexEffects {
             break;
          // 腐蚀背包
          case "corrupt_inventory":
-            corruptInventories(var0);
+            giveCorruptItem(var0);
+            break;
+         // 梭哈
+         case "all_in":
+            giveAllInItem(var0);
             break;
          // 黑市开张
          case "black_market":
@@ -1442,6 +1541,7 @@ public final class HexEffects {
       }
       BOOSTED_FURNACES.remove(var0.getUUID());
       JAM_COOLDOWN.remove(var0.getUUID());
+      CORRUPT_COOLDOWN.remove(var0.getUUID());
       EYE_MARK.remove(var0.getUUID());
       VOYAGE_ACTIVE.remove(var0.getUUID());
       clearLockedSlotMarkers(var0);
@@ -2515,6 +2615,12 @@ public final class HexEffects {
                      case "poison_blade":
                         if (var4 instanceof LivingEntity var16 && var4 != var1 && var5.nextDouble() < var9.chance) {
                            var16.addEffect(new MobEffectInstance(MobEffects.POISON, var9.seconds * 20, var9.amplifier, false, false, false));
+                        }
+                        break;
+                     case "steal_omen":
+                        // 行窃预兆：4 秒内对同一生物连续 2 次造成 6 点以上伤害
+                        if (var4 instanceof LivingEntity var17 && var4 != var1 && var0.getHealthDamage() > 6.0F) {
+                           tryStealOmen(var1, var17);
                         }
                   }
                }
@@ -5810,7 +5916,9 @@ public final class HexEffects {
             BEACONS.put(var0.getUUID(), var18);
             saveBeacon(var0, var18);
             var0.sendSystemMessage(
-               Component.translatable("hexbingo.msg.beacon", new Object[]{Component.literal(var11.getX() + ", " + var11.getZ())})
+               Component.translatable(
+                     "hexbingo.msg.beacon", new Object[]{Component.literal(var11.getX() + ", " + var11.getY() + ", " + var11.getZ())}
+                  )
                   .withStyle(ChatFormatting.GOLD)
             );
          }
@@ -6729,6 +6837,14 @@ public final class HexEffects {
 
       if (hasHex(var0, "blind") && !hasNamedItem(var0, "致盲")) {
          giveBlindItem(var0);
+      }
+
+      if (hasHex(var0, "corrupt_inventory") && !hasNamedItem(var0, "腐蚀背包")) {
+         giveCorruptItem(var0);
+      }
+
+      if (hasHex(var0, "all_in") && !hasNamedItem(var0, "梭哈")) {
+         giveAllInItem(var0);
       }
 
       if (hasHex(var0, "bat_form") && !hasNamedItem(var0, "蝙蝠形态")) {
@@ -8202,11 +8318,23 @@ public final class HexEffects {
             multiplyDrops(var0.getLevel(), var0.getDrops(), var4);
          }
 
-         if (hasEffect(var1, "sand_gold") && var0.getState().is(BlockTags.SAND) && ThreadLocalRandom.current().nextDouble() < 0.03) {
+         if (hasEffect(var1, "sand_gold") && var0.getState().is(BlockTags.SAND) && ThreadLocalRandom.current().nextDouble() < 0.1333) {
             var0.getDrops()
                .add(
                   new ItemEntity(
                      var0.getLevel(), var0.getPos().getX() + 0.5, var0.getPos().getY() + 0.5, var0.getPos().getZ() + 0.5, new ItemStack(Items.GOLD_NUGGET)
+                  )
+               );
+         }
+
+         // 矿脉嗅觉：挖石头类方块 5% 额外掉 1 个随机矿石
+         if (hasHex(var1, "ore_sense") && ORE_SENSE_BLOCKS.contains(var0.getState().getBlock()) && ThreadLocalRandom.current().nextDouble() < 0.05) {
+            ArrayList<Item> var9 = new ArrayList<>(ORE_SENSE_DROPS);
+            Item var10 = var9.get(ThreadLocalRandom.current().nextInt(var9.size()));
+            var0.getDrops()
+               .add(
+                  new ItemEntity(
+                     var0.getLevel(), var0.getPos().getX() + 0.5, var0.getPos().getY() + 0.5, var0.getPos().getZ() + 0.5, new ItemStack(var10)
                   )
                );
          }
@@ -10306,59 +10434,401 @@ public final class HexEffects {
       }
    }
 
-   // 腐蚀背包：每队随机一人 5 件物品变腐肉
-   private static void corruptInventories(ServerPlayer var0) {
+   // 腐蚀背包：右键技能，每队随机一人 5-10 件物品变腐肉，冷却 8 分钟
+   private static void giveCorruptItem(ServerPlayer var0) {
+      if (!hasNamedItem(var0, "腐蚀背包")) {
+         var0.addItem(questItem(Items.ROTTEN_FLESH, "腐蚀背包", "hexbingo.item.corrupt_inventory.lore"));
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.corrupt_item").withStyle(ChatFormatting.LIGHT_PURPLE));
+      }
+   }
+
+   // 梭哈：按 I 键消耗 4 个金块 + 2 个钻石块，赌一个随机金色海克斯或失去 1 个已有海克斯
+   private static void giveAllInItem(ServerPlayer var0) {
+      if (!hasNamedItem(var0, "梭哈")) {
+         var0.addItem(questItem(Items.GOLD_NUGGET, "梭哈", "hexbingo.item.all_in.lore"));
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_item").withStyle(ChatFormatting.GOLD));
+      }
+   }
+
+   public static boolean castAllIn(ServerPlayer var0) {
+      if (!hasHex(var0, "all_in")) {
+         return false;
+      }
+
+      ArrayList<String> var1 = lossableHexes(var0);
+      if (var1.isEmpty()) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_none").withStyle(ChatFormatting.GRAY));
+         return true;
+      }
+
+      NonNullList<ItemStack> var2 = var0.getInventory().getNonEquipmentItems();
+      int var3 = countItems(var2, Items.GOLD_BLOCK);
+      int var4 = countItems(var2, Items.DIAMOND_BLOCK);
+
+      if (var3 < 4 || var4 < 2) {
+         var0.sendSystemMessage(
+            Component.translatable(
+                  "hexbingo.msg.all_in_gold", new Object[]{Component.literal(Integer.toString(var3)), Component.literal(Integer.toString(var4))}
+               )
+               .withStyle(ChatFormatting.GRAY)
+         );
+         return true;
+      }
+
+      consumeItems(var2, Items.GOLD_BLOCK, 4);
+      consumeItems(var2, Items.DIAMOND_BLOCK, 2);
+      var0.containerMenu.broadcastChanges();
+      var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_use").withStyle(ChatFormatting.GOLD));
+      // 已拥有海克斯越多，失去概率越高（上限 90%），具体数值不写进描述
+      double var6 = Math.min(0.9, 0.5 + 0.05 * hexes(var0).size());
+      if (ThreadLocalRandom.current().nextDouble() < var6) {
+         loseRandomHex(var0, var1);
+      } else {
+         grantRandomHex(var0, "gold", "all_in");
+      }
+
+      return true;
+   }
+
+   private static ArrayList<String> lossableHexes(ServerPlayer var0) {
+      ArrayList<String> var1 = new ArrayList<>();
+      for (Hex var3 : hexes(var0)) {
+         if (!var3.id().equals(HexRegistry.ALL_MINE) && !var3.id().equals(HexRegistry.ASCETIC) && !var3.id().equals(HexRegistry.OFFER_UPGRADE)) {
+            var1.add(var3.id());
+         }
+      }
+
+      return var1;
+   }
+
+   private static int countItems(NonNullList<ItemStack> var0, Item var1) {
+      int var2 = 0;
+
+      for (int var3 = 0; var3 < var0.size(); var3++) {
+         ItemStack var4 = var0.get(var3);
+         if (!var4.isEmpty() && var4.is(var1)) {
+            var2 += var4.getCount();
+         }
+      }
+
+      return var2;
+   }
+
+   private static void consumeItems(NonNullList<ItemStack> var0, Item var1, int var2) {
+      int var3 = var2;
+
+      for (int var4 = 0; var4 < var0.size() && var3 > 0; var4++) {
+         ItemStack var5 = var0.get(var4);
+         if (!var5.isEmpty() && var5.is(var1)) {
+            int var6 = Math.min(var3, var5.getCount());
+            var5.shrink(var6);
+            var3 -= var6;
+            if (var5.isEmpty()) {
+               var0.set(var4, ItemStack.EMPTY);
+            }
+         }
+      }
+   }
+
+   // 失去 1 个随机海克斯：重建剩余海克斯，确保技能物品与状态同步
+   private static void loseRandomHex(ServerPlayer var0, ArrayList<String> var1) {
+      MinecraftServer var2 = var0.level().getServer();
+      if (var2 == null || GRANT_DEPTH.get() >= 4) {
+         return;
+      }
+
+      HexGameData var3 = HexGameData.get(var2);
+      UUID var4 = var0.getUUID();
+      String var5 = var1.get(ThreadLocalRandom.current().nextInt(var1.size()));
+      ArrayList<String> var6 = new ArrayList<>(var3.hexes(var4));
+      var6.remove(var5);
+      GRANT_DEPTH.set(GRANT_DEPTH.get() + 1);
+
+      try {
+         clearAll(var0);
+         var3.hexes(var4).clear();
+         var3.clearGranted(var4);
+
+         for (String var8 : var6) {
+            Hex var9 = HexRegistry.byId(var8);
+            if (var9 != null) {
+               var3.addHex(var4, var8);
+               var3.markGranted(var4, var8, "all_in");
+
+               for (int var10 = 0; var10 < var9.effects().size(); var10++) {
+                  HexEffect var11 = (HexEffect)var9.effects().get(var10);
+                  // 「获得即结算」的奖励型效果不重放，避免赌输反而白拿箱子/海克斯/任务
+                  if (ALL_IN_SKIP_REPLAY.contains(var11.type)) {
+                     continue;
+                  }
+
+                  // 恶魔契约只补回生命上限惩罚，不重发铁套、不重复完成任务
+                  if (var11.type.equals("demon_pact")) {
+                     applyDemonPactAttribute(var0, var8, var10);
+                     continue;
+                  }
+
+                  applyImmediate(var0, var8, var10, var11);
+               }
+            }
+         }
+      } finally {
+         GRANT_DEPTH.set(GRANT_DEPTH.get() - 1);
+      }
+
+      var0.sendSystemMessage(
+         Component.translatable("hexbingo.msg.all_in_lose", new Object[]{Component.translatable("hexbingo.hex." + var5 + ".name")})
+            .withStyle(ChatFormatting.DARK_RED)
+      );
+   }
+
+   public static boolean castCorruptInventory(ServerPlayer var0) {
+      if (!hasHex(var0, "corrupt_inventory")) {
+         return false;
+      }
+
+      long var1 = System.currentTimeMillis();
+      Long var3 = CORRUPT_COOLDOWN.get(var0.getUUID());
+      if (var3 != null && var1 < var3) {
+         long var4 = (var3 - var1 + 999L) / 1000L;
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.corrupt_cooldown", var4).withStyle(ChatFormatting.GRAY));
+         return true;
+      }
+
+      MinecraftServer var5 = var0.level().getServer();
+      if (var5 == null) {
+         return false;
+      }
+
+      Team var6 = team(var0);
+      ThreadLocalRandom var7 = ThreadLocalRandom.current();
+      int var8 = 0;
+
+      for (Team var10 : Bingo.get(var5.overworld()).getTeams()) {
+         if (var10 != var6 && !var10.getPlayers().isEmpty()) {
+            ArrayList<ServerPlayer> var11 = new ArrayList<>();
+
+            for (UUID var12 : var10.getPlayers()) {
+               ServerPlayer var13 = var5.getPlayerList().getPlayer(var12);
+               if (var13 != null && !var13.isSpectator()) {
+                  var11.add(var13);
+               }
+            }
+
+            if (var11.isEmpty()) {
+               continue;
+            }
+
+            ServerPlayer var14 = var11.get(var7.nextInt(var11.size()));
+            // 每队随机腐蚀 5-10 件
+            if (corruptItems(var14, 5 + var7.nextInt(6)) > 0) {
+               var8++;
+            }
+         }
+      }
+
+      if (var8 == 0) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.corrupt_none").withStyle(ChatFormatting.GRAY));
+         return true;
+      }
+
+      CORRUPT_COOLDOWN.put(var0.getUUID(), var1 + skillCooldown(var0, 480000L));
+      var0.sendSystemMessage(
+         Component.translatable("hexbingo.msg.corrupt_inventory", new Object[]{Component.literal(Integer.toString(var8))})
+            .withStyle(ChatFormatting.DARK_PURPLE)
+      );
+      return true;
+   }
+
+   private static int corruptItems(ServerPlayer var0, int var1) {
+      NonNullList<ItemStack> var2 = var0.getInventory().getNonEquipmentItems();
+      ArrayList<Integer> var3 = new ArrayList<>();
+
+      for (int var4 = 0; var4 < var2.size(); var4++) {
+         ItemStack var5 = var2.get(var4);
+         if (!var5.isEmpty() && !isBoundItem(var5) && !isLockMarker(var5)) {
+            var3.add(var4);
+         }
+      }
+
+      Collections.shuffle(var3, ThreadLocalRandom.current());
+      int var6 = Math.min(var1, var3.size());
+
+      for (int var7 = 0; var7 < var6; var7++) {
+         int var8 = var3.get(var7);
+         ItemStack var9 = var2.get(var8);
+         var2.set(var8, new ItemStack(Items.ROTTEN_FLESH, var9.getCount()));
+      }
+
+      if (var6 > 0) {
+         var0.containerMenu.broadcastChanges();
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.corrupted", var6).withStyle(ChatFormatting.RED));
+      }
+
+      return var6;
+   }
+
+   // 行窃预兆：同一玩家 4 秒内对同一生物连续 2 次造成 6 点以上伤害，触发一次偷窃奖励；每个生物 30 秒冷却
+   private static void tryStealOmen(ServerPlayer var0, LivingEntity var1) {
+      long var2 = System.currentTimeMillis();
+      Long var4 = STEAL_OMEN_COOLDOWN.get(var1.getUUID());
+      if (var4 != null && var2 < var4) {
+         return;
+      }
+
+      String var5 = var0.getUUID() + ":" + var1.getUUID();
+      Long var6 = STEAL_OMEN_LAST_HIT.get(var5);
+      if (var6 == null || var2 - var6 > STEAL_OMEN_WINDOW_MS) {
+         STEAL_OMEN_LAST_HIT.put(var5, var2);
+         return;
+      }
+
+      STEAL_OMEN_LAST_HIT.remove(var5);
+      STEAL_OMEN_COOLDOWN.put(var1.getUUID(), var2 + STEAL_OMEN_COOLDOWN_MS);
+      stealOmenReward(var0);
+   }
+
+   private static void stealOmenReward(ServerPlayer var0) {
+      ThreadLocalRandom var1 = ThreadLocalRandom.current();
+      double var2 = var1.nextDouble();
+
+      // 15%：随机效果的喷溅药水（等级与时长均 2-999 随机）+ 1-64 个金块
+      if (var2 < 0.15) {
+         Holder<MobEffect> var3 = randomStealOmenEffect();
+         int var4 = 1 + var1.nextInt(998);
+         int var5 = 2 + var1.nextInt(998);
+         ItemStack var6 = new ItemStack(Items.SPLASH_POTION);
+         var6.set(
+            DataComponents.POTION_CONTENTS,
+            new PotionContents(Optional.empty(), Optional.empty(), List.of(new MobEffectInstance(var3, var5 * 20, var4)), Optional.empty())
+         );
+         var0.addItem(var6);
+         int var7 = 1 + var1.nextInt(64);
+         var0.addItem(new ItemStack(Items.GOLD_BLOCK, var7));
+         var0.sendSystemMessage(
+            Component.translatable(
+                  "hexbingo.msg.steal_omen_potion",
+                  new Object[]{PotionContents.getPotionDescription(var3, var4 + 1), Component.literal(Integer.toString(var5)), Component.literal(Integer.toString(var7))}
+               )
+               .withStyle(ChatFormatting.GOLD)
+         );
+         return;
+      }
+
+      // 15%：从其他队伍随机一名玩家身上偷 1 件物品
+      if (var2 < 0.3 && stealOmenFromEnemy(var0)) {
+         return;
+      }
+
+      // 70%（以及偷不到时的兜底）：与仆从大师同一物品池，随机 2-5 件
+      int var8 = 2 + var1.nextInt(4);
+      int var9 = 0;
+
+      for (int var10 = 0; var10 < var8; var10++) {
+         Item var11 = randomPetItem();
+         if (var11 != null) {
+            var0.addItem(new ItemStack(var11));
+            var9++;
+         }
+      }
+
+      if (var9 > 0) {
+         var0.sendSystemMessage(
+            Component.translatable("hexbingo.msg.steal_omen_item", new Object[]{Component.literal(Integer.toString(var9))})
+               .withStyle(ChatFormatting.LIGHT_PURPLE)
+         );
+      }
+   }
+
+   private static Holder<MobEffect> randomStealOmenEffect() {
+      Holder<MobEffect>[] var0 = new Holder[]{
+         MobEffects.SPEED,
+         MobEffects.HASTE,
+         MobEffects.JUMP_BOOST,
+         MobEffects.FIRE_RESISTANCE,
+         MobEffects.STRENGTH,
+         MobEffects.REGENERATION,
+         MobEffects.NIGHT_VISION,
+         MobEffects.WATER_BREATHING,
+         MobEffects.SLOW_FALLING,
+         MobEffects.LUCK,
+         MobEffects.INVISIBILITY,
+         MobEffects.RESISTANCE,
+         MobEffects.ABSORPTION,
+         MobEffects.POISON,
+         MobEffects.WEAKNESS,
+         MobEffects.SLOWNESS,
+         MobEffects.MINING_FATIGUE,
+         MobEffects.BLINDNESS
+      };
+      return var0[ThreadLocalRandom.current().nextInt(var0.length)];
+   }
+
+   private static boolean stealOmenFromEnemy(ServerPlayer var0) {
       MinecraftServer var1 = var0.level().getServer();
-      if (var1 != null) {
-         Team var2 = team(var0);
-         ThreadLocalRandom var3 = ThreadLocalRandom.current();
-         int var4 = 0;
+      if (var1 == null) {
+         return false;
+      }
 
-         for (Team var6 : Bingo.get(var1.overworld()).getTeams()) {
-            if (var6 != var2 && !var6.getPlayers().isEmpty()) {
-               ArrayList<ServerPlayer> var7 = new ArrayList<>();
+      Team var2 = team(var0);
+      ArrayList<ServerPlayer> var3 = new ArrayList<>();
 
-               for (UUID var8 : var6.getPlayers()) {
-                  ServerPlayer var9 = var1.getPlayerList().getPlayer(var8);
-                  if (var9 != null && !var9.isSpectator()) {
-                     var7.add(var9);
-                  }
-               }
+      for (Team var5 : Bingo.get(var1.overworld()).getTeams()) {
+         if (var5 == var2) {
+            continue;
+         }
 
-               if (var7.isEmpty()) {
-                  continue;
-               }
+         for (UUID var6 : var5.getPlayers()) {
+            ServerPlayer var7 = var1.getPlayerList().getPlayer(var6);
+            if (var7 != null && var7 != var0 && !var7.isSpectator()) {
+               var3.add(var7);
+            }
+         }
+      }
 
-               ServerPlayer var10 = var7.get(var3.nextInt(var7.size()));
-               NonNullList<ItemStack> var11 = var10.getInventory().getNonEquipmentItems();
-               ArrayList<Integer> var12 = new ArrayList<>();
+      Collections.shuffle(var3, ThreadLocalRandom.current());
 
-               for (int var13 = 0; var13 < var11.size(); var13++) {
-                  ItemStack var14 = var11.get(var13);
-                  if (!var14.isEmpty() && !isBoundItem(var14) && !isLockMarker(var14)) {
-                     var12.add(var13);
-                  }
-               }
+      for (ServerPlayer var8 : var3) {
+         if (shieldBlocks(var8, "steal_omen")) {
+            continue;
+         }
 
-               Collections.shuffle(var12, var3);
+         NonNullList<ItemStack> var9 = var8.getInventory().getNonEquipmentItems();
+         ArrayList<Integer> var10 = new ArrayList<>();
 
-               for (int var15 = 0; var15 < 5 && var15 < var12.size(); var15++) {
-                  int var16 = var12.get(var15);
-                  ItemStack var17 = var11.get(var16);
-                  var11.set(var16, new ItemStack(Items.ROTTEN_FLESH, var17.getCount()));
-               }
-
-               var10.containerMenu.broadcastChanges();
-               var10.sendSystemMessage(Component.translatable("hexbingo.msg.corrupted").withStyle(ChatFormatting.RED));
-               var4++;
+         for (int var11 = 0; var11 < var9.size(); var11++) {
+            ItemStack var12 = var9.get(var11);
+            if (!var12.isEmpty() && !isBoundItem(var12) && !isLockMarker(var12)) {
+               var10.add(var11);
             }
          }
 
+         if (var10.isEmpty()) {
+            continue;
+         }
+
+         int var13 = var10.get(ThreadLocalRandom.current().nextInt(var10.size()));
+         ItemStack var14 = var9.get(var13).copy();
+         var9.set(var13, ItemStack.EMPTY);
+         if (!var0.addItem(var14)) {
+            // 自己背包满了：把物品还回去
+            var9.set(var13, var14);
+            continue;
+         }
+
+         var8.containerMenu.broadcastChanges();
          var0.sendSystemMessage(
-            Component.translatable("hexbingo.msg.corrupt_inventory", new Object[]{Component.literal(Integer.toString(var4))})
+            Component.translatable("hexbingo.msg.steal_omen_steal", new Object[]{var8.getDisplayName(), var14.getHoverName()})
+               .withStyle(ChatFormatting.LIGHT_PURPLE)
+         );
+         var8.sendSystemMessage(
+            Component.translatable("hexbingo.msg.steal_omen_stolen", new Object[]{var0.getDisplayName(), var14.getHoverName()})
                .withStyle(ChatFormatting.DARK_PURPLE)
          );
+         return true;
       }
+
+      return false;
    }
 
    private static void grantBlackMarket(ServerPlayer var0) {
@@ -11087,20 +11557,40 @@ public final class HexEffects {
       );
    }
 
-   // 快递到了：头顶生成装有随机原版战利品箱的箱子
+   // 快递到了：头顶空投 5-9 个装有随机原版战利品箱的箱子
    private static void airdrop(ServerPlayer var0) {
       if (var0.level() instanceof ServerLevel var1) {
          ThreadLocalRandom var3 = ThreadLocalRandom.current();
-         ResourceKey<LootTable> var4 = randomVanillaLootTable(var3);
-         BlockPos var5 = var0.blockPosition().above(5);
-         var1.setBlockAndUpdate(var5, Blocks.CHEST.defaultBlockState());
-         if (var1.getBlockEntity(var5) instanceof ChestBlockEntity var6) {
-            var6.setLootTable(var4);
-            var6.setLootTableSeed(var3.nextLong());
-            var6.setChanged();
+         int var7 = 5 + var3.nextInt(5);
+         int var8 = 0;
+
+         for (int var9 = 0; var9 < var7; var9++) {
+            BlockPos var5 = null;
+
+            // 优先落在头顶周围 7×7、上方 4-9 格的空气处，避免覆盖已有方块
+            for (int var10 = 0; var10 < 8; var10++) {
+               BlockPos var11 = var0.blockPosition().offset(var3.nextInt(7) - 3, 4 + var3.nextInt(6), var3.nextInt(7) - 3);
+               if (var1.getBlockState(var11).isAir()) {
+                  var5 = var11;
+                  break;
+               }
+            }
+
+            if (var5 == null) {
+               var5 = var0.blockPosition().above(4 + var9);
+            }
+
+            var1.setBlockAndUpdate(var5, Blocks.CHEST.defaultBlockState());
+            if (var1.getBlockEntity(var5) instanceof ChestBlockEntity var6) {
+               var6.setLootTable(randomVanillaLootTable(var3));
+               var6.setLootTableSeed(var3.nextLong());
+               var6.setChanged();
+            }
+
+            var8++;
          }
 
-         var0.sendSystemMessage(Component.translatable("hexbingo.msg.airdrop").withStyle(ChatFormatting.GOLD));
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.airdrop", var8).withStyle(ChatFormatting.GOLD));
       }
    }
 
@@ -13504,6 +13994,9 @@ public final class HexEffects {
       SHRINK_UNTIL.clear();
       SHRINK_COOLDOWN.clear();
       THIEF_COOLDOWN.clear();
+      CORRUPT_COOLDOWN.clear();
+      STEAL_OMEN_COOLDOWN.clear();
+      STEAL_OMEN_LAST_HIT.clear();
       PAN_USED.clear();
       HexGameData.get(var0).clearSealed();
       SEAL_USED.clear();

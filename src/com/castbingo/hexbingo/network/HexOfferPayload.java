@@ -13,7 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.Identifier;
 
-public record HexOfferPayload(int rewardIndex, List<String> ids, boolean refreshAvailable) implements CustomPacketPayload {
+public record HexOfferPayload(int rewardIndex, List<String> ids, int refreshes) implements CustomPacketPayload {
    public static final Type<HexOfferPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("hexbingo", "hex_offer"));
    public static final StreamCodec<RegistryFriendlyByteBuf, HexOfferPayload> STREAM_CODEC = StreamCodec.of((var0, var1) -> {
       var0.writeVarInt(var1.rewardIndex());
@@ -23,7 +23,7 @@ public record HexOfferPayload(int rewardIndex, List<String> ids, boolean refresh
          var0.writeUtf(var3);
       }
 
-      var0.writeBoolean(var1.refreshAvailable());
+      var0.writeVarInt(var1.refreshes());
    }, var0 -> {
       int var1 = var0.readVarInt();
       int var2 = var0.readVarInt();
@@ -33,7 +33,7 @@ public record HexOfferPayload(int rewardIndex, List<String> ids, boolean refresh
          var3.add(var0.readUtf());
       }
 
-      return new HexOfferPayload(var1, List.copyOf(var3), var0.readBoolean());
+      return new HexOfferPayload(var1, List.copyOf(var3), var0.readVarInt());
    });
 
    public Type<? extends CustomPacketPayload> type() {

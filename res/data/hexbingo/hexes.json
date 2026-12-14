@@ -20,7 +20,7 @@
                                           "type":  "task_chain",
                                           "amount":  1,
                                           "cap":  0.5,
-                                          "chance":  0.01,
+                                          "chance":  0.03,
                                           "perTask":  0.001
                                       }
                                   ]
@@ -901,7 +901,7 @@
                   },
                   {
                       "id":  "the_world",
-                      "color":  "prismatic",
+                      "color":  "gold",
                       "effects":  [
                                       {
                                           "type":  "the_world"
@@ -914,6 +914,33 @@
                       "effects":  [
                                       {
                                           "type":  "corrupt_inventory"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "steal_omen",
+                      "color":  "prismatic",
+                      "effects":  [
+                                      {
+                                          "type":  "steal_omen"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "all_in",
+                      "color":  "prismatic",
+                      "effects":  [
+                                      {
+                                          "type":  "all_in"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "ore_sense",
+                      "color":  "silver",
+                      "effects":  [
+                                      {
+                                          "type":  "ore_sense"
                                       }
                                   ]
                   },

@@ -29,15 +29,15 @@ public class HexSelectScreen extends Screen {
    private static final int BUTTON_H = 18;
    private final int rewardIndex;
    private final List<Hex> hexes;
-   private final boolean refreshAvailable;
+   private final int refreshes;
    private boolean refreshSent;
    private int selected = -1;
 
-   public HexSelectScreen(int var1, List<Hex> var2, boolean var3) {
+   public HexSelectScreen(int var1, List<Hex> var2, int var3) {
       super(Component.translatable("hexbingo.select.title"));
       this.rewardIndex = var1;
       this.hexes = var2;
-      this.refreshAvailable = var3;
+      this.refreshes = var3;
    }
 
    public boolean isPauseScreen() {
@@ -115,19 +115,22 @@ public class HexSelectScreen extends Screen {
    }
 
    private void drawRefreshButton(GuiGraphicsExtractor var1, int var2, int var3) {
-      if (this.refreshAvailable && !this.refreshSent) {
-         int var4 = this.refreshX();
-         int var5 = this.buttonY();
-         boolean var6 = var2 >= var4 && var2 < var4 + 64 && var3 >= var5 && var3 < var5 + 18;
-         int var7 = var6 ? -12677570 : -13669585;
-         int var8 = -10027162;
-         var1.fill(var4, var5, var4 + 64, var5 + 18, var7);
-         var1.fill(var4, var5, var4 + 64, var5 + 1, var8);
-         var1.fill(var4, var5 + 18 - 1, var4 + 64, var5 + 18, var8);
-         var1.fill(var4, var5, var4 + 1, var5 + 18, var8);
-         var1.fill(var4 + 64 - 1, var5, var4 + 64, var5 + 18, var8);
-         var1.centeredText(this.font, Component.translatable("hexbingo.select.refresh"), var4 + 32, var5 + 5, -1);
-      }
+      // 刷新按钮常驻：剩余次数为 0（或刚点过还没收到新候选）时置灰不可点
+      boolean var4 = this.refreshes > 0 && !this.refreshSent;
+      int var5 = this.refreshX();
+      int var6 = this.buttonY();
+      boolean var7 = var4 && var2 >= var5 && var2 < var5 + 64 && var3 >= var6 && var3 < var6 + 18;
+      int var8 = var4 ? (var7 ? -12677570 : -13669585) : -14013910;
+      int var9 = var4 ? -10027162 : -11184811;
+      var1.fill(var5, var6, var5 + 64, var6 + 18, var8);
+      var1.fill(var5, var6, var5 + 64, var6 + 1, var9);
+      var1.fill(var5, var6 + 18 - 1, var5 + 64, var6 + 18, var9);
+      var1.fill(var5, var6, var5 + 1, var6 + 18, var9);
+      var1.fill(var5 + 64 - 1, var6, var5 + 64, var6 + 18, var9);
+      MutableComponent var10 = Component.translatable(
+         "hexbingo.select.refresh_count", new Object[]{Component.literal(Integer.toString(Math.max(0, this.refreshes)))}
+      );
+      var1.centeredText(this.font, var10, var5 + 32, var6 + 5, var4 ? -1 : -8947849);
    }
 
    private void drawTooltip(GuiGraphicsExtractor var1, int var2, int var3, Hex var4) {
@@ -152,7 +155,7 @@ public class HexSelectScreen extends Screen {
             return true;
          }
 
-         if (this.refreshAvailable && !this.refreshSent && this.isOverRefresh(var1.x(), var1.y())) {
+         if (this.refreshes > 0 && !this.refreshSent && this.isOverRefresh(var1.x(), var1.y())) {
             ClientPacketDistributor.sendToServer(new HexRefreshPayload(), new CustomPacketPayload[0]);
             this.refreshSent = true;
             return true;

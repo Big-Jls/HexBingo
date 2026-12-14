@@ -236,6 +236,55 @@ public final class HexRegistry {
       }
    }
 
+   /**
+    * 刷新候选：逐张按原颜色重掷，品质（颜色）保持不变。
+    * 优先换成本色池里的其它海克斯；某个色池已经抽干时保留原卡，避免整次刷新失败。
+    */
+   public static List<Hex> rerollKeepColors(List<String> var0, Collection<String> var1) {
+      ArrayList<Hex> var2 = new ArrayList<>(var0.size());
+      ArrayList<String> var3 = new ArrayList<>(var1);
+      ArrayList<String> var4 = new ArrayList<>(var1);
+      var4.addAll(var0);
+
+      for (String var6 : var0) {
+         Hex var7 = BY_ID.get(var6);
+         if (var7 == null) {
+            return new ArrayList<>();
+         }
+
+         Hex var8 = pickSameColor(var7.color(), var4);
+         if (var8 == null) {
+            var8 = pickSameColor(var7.color(), var3);
+         }
+
+         if (var8 == null) {
+            var8 = var7;
+         }
+
+         var2.add(var8);
+         var4.add(var8.id());
+         var3.add(var8.id());
+      }
+
+      return var2;
+   }
+
+   private static Hex pickSameColor(HexColor var0, Collection<String> var1) {
+      ArrayList<Hex> var2 = new ArrayList();
+
+      for (Hex var4 : BY_COLOR.get(var0)) {
+         if (!var1.contains(var4.id()) && !var4.id().equals(ASCETIC) && !var4.id().equals(ALL_MINE)) {
+            var2.add(var4);
+         }
+      }
+
+      if (var2.isEmpty()) {
+         return null;
+      }
+
+      return (Hex)var2.get(ThreadLocalRandom.current().nextInt(var2.size()));
+   }
+
    /** 品质提升：保证本次三选一至少出现 1 个彩色。 */
    public static void forcePrismatic(List<Hex> var0, Collection<String> var1) {
       for (Hex var3 : var0) {

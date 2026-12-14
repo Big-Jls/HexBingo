@@ -88,7 +88,7 @@ public final class HexClient {
       DRAGON_UP = false;
    }
 
-   public static void open(int var0, List<String> var1, boolean var2) {
+   public static void open(int var0, List<String> var1, int var2) {
       ArrayList var3 = new ArrayList(3);
 
       for (String var5 : var1) {

@@ -546,8 +546,11 @@ public final class HexManager {
                   var7.add(var9.id());
                }
 
-               var1.setOffer(var2, var4, var7);
-               PacketDistributor.sendToPlayer(var0, new HexOfferPayload(var4, var7, var1.refreshCharges(var2) > 0), new CustomPacketPayload[0]);
+               // 每次三选一默认带 1 次「品质保留」刷新；终极刷新额外 +1 次，进场即结算
+               int var8 = 1 + var1.refreshCharges(var2);
+               var1.clearRefreshCharges(var2);
+               var1.setOffer(var2, var4, var7, var8);
+               PacketDistributor.sendToPlayer(var0, new HexOfferPayload(var4, var7, var8), new CustomPacketPayload[0]);
                return;
             }
 
@@ -599,29 +602,42 @@ public final class HexManager {
          UUID var3 = var0.getUUID();
          HexGameData.Offer var4 = var2.offer(var3);
          if (var4 != null && !var2.isHexLocked(var3)) {
-            if (var2.refreshCharges(var3) <= 0) {
+            if (var4.refreshes() <= 0) {
                var0.sendSystemMessage(Component.translatable("hexbingo.msg.refresh_none").withStyle(ChatFormatting.GRAY));
                return;
             }
 
             ArrayList<String> var5 = new ArrayList<>(var2.hexes(var3));
-            var5.addAll(var4.ids());
             var5.addAll(teamReservedHexes(var0));
-            List<Hex> var6 = rollOfferFor(var0, var2, var4.rewardIndex(), var5);
-            if (var6.size() < 3) {
+            // 只重掷内容，颜色构成保持原样（银色还是银色、彩色还是彩色）
+            List<Hex> var6 = HexRegistry.rerollKeepColors(var4.ids(), var5);
+            if (var6.size() < var4.ids().size()) {
                var0.sendSystemMessage(Component.translatable("hexbingo.msg.refresh_fail").withStyle(ChatFormatting.GRAY));
+               PacketDistributor.sendToPlayer(var0, new HexOfferPayload(var4.rewardIndex(), var4.ids(), var4.refreshes()), new CustomPacketPayload[0]);
                return;
             }
 
-            var2.consumeRefreshCharge(var3);
             ArrayList<String> var7 = new ArrayList<>(var6.size());
+            boolean var8 = false;
 
-            for (Hex var9 : var6) {
-               var7.add(var9.id());
+            for (int var10 = 0; var10 < var6.size(); var10++) {
+               String var11 = ((Hex)var6.get(var10)).id();
+               var7.add(var11);
+               if (!var11.equals(var4.ids().get(var10))) {
+                  var8 = true;
+               }
             }
 
-            var2.setOffer(var3, var4.rewardIndex(), var7);
-            PacketDistributor.sendToPlayer(var0, new HexOfferPayload(var4.rewardIndex(), var7, var2.refreshCharges(var3) > 0), new CustomPacketPayload[0]);
+            // 池子已经抽干、三张全都没变化时不算刷新，避免白白吃掉次数
+            if (!var8) {
+               var0.sendSystemMessage(Component.translatable("hexbingo.msg.refresh_fail").withStyle(ChatFormatting.GRAY));
+               PacketDistributor.sendToPlayer(var0, new HexOfferPayload(var4.rewardIndex(), var4.ids(), var4.refreshes()), new CustomPacketPayload[0]);
+               return;
+            }
+
+            int var12 = var4.refreshes() - 1;
+            var2.setOffer(var3, var4.rewardIndex(), var7, var12);
+            PacketDistributor.sendToPlayer(var0, new HexOfferPayload(var4.rewardIndex(), var7, var12), new CustomPacketPayload[0]);
          }
       }
    }
@@ -1049,7 +1065,7 @@ public final class HexManager {
             if (var3 != null) {
                PacketDistributor.sendToPlayer(
                   var0,
-                  new HexOfferPayload(var3.rewardIndex(), var3.ids(), var2.refreshCharges(var0.getUUID()) > 0),
+                  new HexOfferPayload(var3.rewardIndex(), var3.ids(), var3.refreshes()),
                   new CustomPacketPayload[0]
                );
                return true;
@@ -1129,7 +1145,7 @@ public final class HexManager {
             if (var3 != null) {
                PacketDistributor.sendToPlayer(
                   var0,
-                  new HexOfferPayload(var3.rewardIndex(), var3.ids(), var2.refreshCharges(var0.getUUID()) > 0),
+                  new HexOfferPayload(var3.rewardIndex(), var3.ids(), var3.refreshes()),
                   new CustomPacketPayload[0]
                );
             } else if (!var2.pending(var0.getUUID()).isEmpty()) {

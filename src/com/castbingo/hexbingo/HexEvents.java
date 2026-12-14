@@ -472,6 +472,8 @@ public class HexEvents {
          return HexEffects.castShrink(var0);
       } else if (var1.is(Items.BUNDLE) && var2.equals("背包小偷")) {
          return HexEffects.castBackpackThief(var0);
+      } else if (var1.is(Items.ROTTEN_FLESH) && var2.equals("腐蚀背包")) {
+         return HexEffects.castCorruptInventory(var0);
       } else if (var1.is(Items.BARRIER) && var2.equals("全是我的")) {
          HexManager.openTaskPick(var0, "mine");
          return true;

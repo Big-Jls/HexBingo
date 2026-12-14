@@ -140,12 +140,12 @@ public class HexGameData extends SavedData {
       return this.offers.get(var1);
    }
 
-   public void setOffer(UUID var1, int var2, List<String> var3) {
+   public void setOffer(UUID var1, int var2, List<String> var3, int var4) {
       if (this.hexesLocked) {
          return;
       }
 
-      this.offers.put(var1, new HexGameData.Offer(var2, List.copyOf(var3)));
+      this.offers.put(var1, new HexGameData.Offer(var2, List.copyOf(var3), var4));
       this.setDirty();
    }
 
@@ -185,19 +185,6 @@ public class HexGameData extends SavedData {
    public void addRefreshCharge(UUID var1) {
       this.refreshCharges.merge(var1, 1, Integer::sum);
       this.setDirty();
-   }
-
-   public void consumeRefreshCharge(UUID var1) {
-      int var2 = this.refreshCharges(var1);
-      if (var2 > 0) {
-         if (var2 == 1) {
-            this.refreshCharges.remove(var1);
-         } else {
-            this.refreshCharges.put(var1, var2 - 1);
-         }
-
-         this.setDirty();
-      }
    }
 
    public void clearRefreshCharges(UUID var1) {
@@ -460,6 +447,7 @@ public class HexGameData extends SavedData {
             ListTag var4x = new ListTag();
             var2x.ids().forEach(var4y -> var4x.add(StringTag.valueOf(var4y)));
             var3x.put("ids", var4x);
+            var3x.putInt("refreshes", var2x.refreshes());
             var4.put(var1x.toString(), var3x);
          }
       });
@@ -647,7 +635,7 @@ public class HexGameData extends SavedData {
                }
 
                if (!var30.isEmpty()) {
-                  this.offers.put(var26, new HexGameData.Offer(var29, var30));
+                  this.offers.put(var26, new HexGameData.Offer(var29, var30, var28.getIntOr("refreshes", 1)));
                }
             } else {
                String var30 = var18.getStringOr(var23, "");
@@ -657,7 +645,7 @@ public class HexGameData extends SavedData {
                      int var39 = Integer.parseInt(var30.substring(0, var35));
                      String var43 = var30.substring(var35 + 1);
                      if (!var43.isEmpty()) {
-                        this.offers.put(var26, new HexGameData.Offer(var39, new ArrayList<>(List.of(var43.split(",")))));
+                        this.offers.put(var26, new HexGameData.Offer(var39, new ArrayList<>(List.of(var43.split(","))), 1));
                      }
                   } catch (NumberFormatException var14) {
                   }
@@ -800,6 +788,6 @@ public class HexGameData extends SavedData {
       }
    }
 
-   public record Offer(int rewardIndex, List<String> ids) {
+   public record Offer(int rewardIndex, List<String> ids, int refreshes) {
    }
 }

@@ -8,6 +8,7 @@ package com.castbingo.hexbingo.client;
 import com.castbingo.hexbingo.HexBingo;
 import com.castbingo.hexbingo.network.HexMagnetTogglePayload;
 import com.castbingo.hexbingo.network.HexMidasPayload;
+import com.castbingo.hexbingo.network.HexAllInPayload;
 import com.castbingo.hexbingo.network.HexRosterRequestPayload;
 import com.castbingo.hexbingo.network.HexSpiderTogglePayload;
 import com.castbingo.hexbingo.network.HexSwordFlyTogglePayload;
@@ -29,6 +30,8 @@ public final class HexKeys {
    public static final KeyMapping MAGNET_TOGGLE = new KeyMapping("hexbingo.key.magnet_toggle", InputConstants.KEY_T, Category.MISC);
    public static final KeyMapping SWORD_FLY_TOGGLE = new KeyMapping("hexbingo.key.sword_fly_toggle", InputConstants.KEY_R, Category.MISC);
    public static final KeyMapping MIDAS = new KeyMapping("hexbingo.key.midas", InputConstants.KEY_G, Category.MISC);
+   // 梭哈改用 I 键释放，右键不再触发
+   public static final KeyMapping ALL_IN = new KeyMapping("hexbingo.key.all_in", InputConstants.KEY_I, Category.MISC);
    // 服务器娘垃圾桶改用 O 键，把 T 键完整留给吸铁石开关
    public static final KeyMapping TRASH = new KeyMapping("hexbingo.key.trash", InputConstants.KEY_O, Category.MISC);
 
@@ -38,6 +41,7 @@ public final class HexKeys {
       var0.register(MAGNET_TOGGLE);
       var0.register(SWORD_FLY_TOGGLE);
       var0.register(MIDAS);
+      var0.register(ALL_IN);
       var0.register(TRASH);
    }
 
@@ -71,6 +75,12 @@ public final class HexKeys {
       while (MIDAS.consumeClick()) {
          if (Minecraft.getInstance().getConnection() != null) {
             ClientPacketDistributor.sendToServer(new HexMidasPayload(), new CustomPacketPayload[0]);
+         }
+      }
+
+      while (ALL_IN.consumeClick()) {
+         if (Minecraft.getInstance().getConnection() != null) {
+            ClientPacketDistributor.sendToServer(new HexAllInPayload(), new CustomPacketPayload[0]);
          }
       }
 
