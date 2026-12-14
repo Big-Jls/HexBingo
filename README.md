@@ -47,7 +47,9 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.3.0.118+ 与官方 LibX 26.3-9.0.0。
 2. 安装 ReBongo（`ReBongo-26.3-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.3-1.2.6.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.3-1.3.0.jar` 放入客户端与服务端的 `mods`。
+
+> 最新 Beta 下载：<https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.0>（26.3 仍为 Beta，未合并到 `main`）
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -74,7 +76,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 <!-- HEX-TABLE-START -->
 ## 海克斯一览（154）
 
-### 银色（56）
+### 银色（57）
 
 | 名称 | id | 效果 |
 |---|---|---|
@@ -197,7 +199,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 | 结束了！ | `ended` | 击杀末影龙会立即结束当前比赛，击杀者的队伍获胜；但你和你的队伍在末地会失去无敌保护——末影人、末影龙、摔落等伤害正常生效（主世界与地狱不受影响）。 |
 | The World！ | `the_world` | 获得「The World」时停技能：右键使用后时间停止 8 秒，只有你能移动。冷却 3 分钟。 |
 
-### 彩色（39）
+### 彩色（41）
 
 | 名称 | id | 效果 |
 |---|---|---|
@@ -258,7 +260,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 需要 JDK 25、NeoForge 26.3.0.118 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.3-1.2.6 `
+.\build.ps1 -Version 26.3-1.3.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
@@ -293,6 +295,14 @@ ReBongo：https://github.com/Big-Jls/rebongo
 感谢以下小伙伴对本模组的测试支持（排名不分先后）：summerH8、FoxTwoSour、Crawling_Fish、HikaQ 等。
 
 ## 更新日志
+
+### 26.3-1.3.0 新增、调整与修复
+
+- **新增海克斯**：彩色「行窃预兆」`steal_omen`、银色「矿脉嗅觉」`ore_sense`、彩色「梭哈」`all_in`。总数 154（57 银 / 56 金 / 41 彩）。
+- **刷新机制**：每次三选一默认 1 次品质保留刷新（颜色不变），按钮常驻、次数为 0 时置灰；「终极刷新」额外 +1 次。
+- **平衡**：淘金热 13.33%、快递到了 5–9 箱、铁锁连环 3%、The World 降为金色、腐蚀背包改为右键技能（8 分钟冷却）、尊我为王提示补 Y 坐标。
+- **修复**：梭哈失去海克斯后重建只补回属性/永久效果/技能物品/宠物，传送、奖励、任务与棋盘改动等一次性副作用不再重放。
+- 完整中英文条目见 [CHANGES.md](CHANGES.md)。
 
 ### 1.49.27 调整
 

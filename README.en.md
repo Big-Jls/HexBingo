@@ -49,7 +49,9 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
 2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.2.6.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.3-1.3.0.jar` into the client and server `mods` folders.
+
+> Latest beta: <https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.0> (26.3 is still beta and not merged into `main`)
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -75,7 +77,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Hex list
 
-### Silver (56)
+### Silver (57)
 
 | Name | id | Effect |
 |---|---|---|
@@ -198,7 +200,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | It's Over! | `ended` | Killing the Ender Dragon immediately ends the current game with the killer's team winning; but in the End your team loses invulnerability — enderman, dragon and fall damage all apply normally (the Overworld and Nether are unaffected). |
 | The World! | `the_world` | Gain the "The World" time-stop skill; right-click to stop time for 8 seconds so only you can move. Cooldown: 3 minutes. |
 
-### Prismatic (39)
+### Prismatic (41)
 
 | Name | id | Effect |
 |---|---|---|
@@ -257,7 +259,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.3-1.2.6 `
+.\build.ps1 -Version 26.3-1.3.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
