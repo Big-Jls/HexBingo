@@ -189,7 +189,7 @@ public class HexEvents {
 
    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
    public void demonPactDamage(LivingIncomingDamageEvent var1) {
-      if (var1.getEntity() instanceof ServerPlayer var2 && HexEffects.isDemonPact(var2)) {
+      if (var1.getEntity() instanceof ServerPlayer var2 && HexEffects.hasDemonPactHeart(var2)) {
          var1.setCanceled(false);
       }
    }
@@ -222,6 +222,7 @@ public class HexEvents {
          HexEffects.tickSwordFly(var2);
          HexEffects.tickDice(var2);
          HexEffects.tickMindControl(var2);
+         HexEffects.tickDemonPact(var2);
          if (var2.tickCount % 10 == 0) {
             HexEffects.tickBoundItems(var2);
          }
@@ -673,8 +674,13 @@ public class HexEvents {
    // 缩小术：被缩小的玩家起跳初速度减半，跳跃高度约为原来的 25%
    @SubscribeEvent
    public void livingJump(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent var1) {
-      if (var1.getEntity() instanceof ServerPlayer var2 && HexEffects.isShrunk(var2)) {
-         var2.setDeltaMovement(var2.getDeltaMovement().multiply(1.0, 0.5, 1.0));
+      if (var1.getEntity() instanceof ServerPlayer var2) {
+         if (HexEffects.hasDemonPactLegs(var2)) {
+            // 恶魔契约献祭腿：禁止跳跃（直接清零起跳竖直速度，避免跳跃提升等效果绕过）
+            var2.setDeltaMovement(var2.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+         } else if (HexEffects.isShrunk(var2)) {
+            var2.setDeltaMovement(var2.getDeltaMovement().multiply(1.0, 0.5, 1.0));
+         }
       }
    }
 

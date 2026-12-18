@@ -1,5 +1,65 @@
 ﻿# Changelog
 
+## 26.3-1.3.1 — 2026-12-18
+
+### Changed
+
+- **All In (`all_in`)**: the cost is now 6 gold blocks only (previously 4 gold
+  blocks + 2 diamond blocks).
+- **All In (`all_in`)**: the winning pool is now the combined gold + prismatic
+  pool (previously gold only); the description, item lore and messages now say
+  "random gold or prismatic hex".
+- **Sheep Sheep Sheep (`sheep_wool`)**: killing a sheep now has a 50% chance to
+  drop 1-3 random items from the same weighted item pool as Minion Master
+  (replaces the previous guaranteed 2 random-color wool). The count and pool are
+  intentionally not mentioned in the hex description.
+- **Demon Pact (`demon_pact`)**: changed from prismatic to **gold** tier
+  (hex counts are now 57 silver / 57 gold / 40 prismatic, 154 total).
+- **Demon Pact (`demon_pact`)**: reworked — pressing **U** opens a sacrifice
+  screen showing the player model, where eyes, legs, hands and heart can be
+  sacrificed (each part once, multiple sacrifices allowed). Each sacrifice
+  grants a random prismatic hex. Eye: 1 minute Nausea + 3 minutes Blindness +
+  infinite Darkness (milk cannot remove it); Legs: permanent Slowness III,
+  cannot jump, doubled gravity; Hands: permanent Mining Fatigue I, block and
+  entity interaction ranges halved; Heart: permanently lose 10 max health, but
+  you can take damage and lose health. Sacrificing all four parts has a 75%
+  chance to unlock a random Bingo task. The old instant max-health loss, armor
+  gift and automatic task completion on pickup were removed; sacrificed parts
+  and eye timers persist in the save and re-apply on join/respawn/dimension
+  change and after an All In loss.
+
+### Fixed
+
+- **All In (`all_in`)**: hexes granted by All In no longer show the raw
+  translation key `hexbingo.hex.prefix.all_in` in the hex roster and tooltips;
+  the prefix now renders as "All In: <hex name>".
+- **All In (`all_in`)**: All In itself can no longer be lost by its own loss
+  effect, so it never cancels itself out and leaves the player unable to use
+  All In again. When no other hex can be lost, a lost gamble removes no hex
+  (the materials are still spent and a message is shown).
+- **All In (`all_in`)**: rebuilding the remaining hexes after a lost gamble now
+  preserves their original source prefixes (Transmuted, Beacon, Stack Dragon,
+  Ascetic, All In, ...) instead of overwriting all of them with "All In".
+- **Random hex gain message**: `hexbingo.msg.random_hex` now shows the actual
+  tier of the granted hex (gold / prismatic / silver) instead of always saying
+  "gold".
+- **All In (`all_in`)**: losing a gamble and rebuilding the surviving hexes now
+  preserves their persistent state instead of wiping it — Gluttonous Feast
+  (`gluttonous_feast`) size stacks, Ultimate Refresh (`ultimate_refresh`)
+  banked refresh charges, Louis XVI (`louis_xvi`) pending first-kill head drop,
+  Task Shield (`task_shield`) protected tasks, Dragon Rider (`dragon_rider`)
+  grown dragon / incubation / unhatched egg, Soul Out (`soul_out`) active
+  state, All Mine (`all_mine`) used mark and Utopia (`utopia`) rolled permanent
+  effects.
+- **All In (`all_in`)**: rebuilding remaining hexes no longer replays
+  one-time side effects — Soul Bomb (`soul_bomb`) no longer re-grants its soul
+  sand / skulls / flint and steel on every loss, Bees (`bees`) no longer
+  summons an extra 10 bees, Raven Mouth (`raven_mouth`) no longer re-rolls a
+  random task complete/uncomplete (only the parrot is restored), Travel Frog
+  (`travel_frog`) is only restored when it was still alive (preventing repeated
+  treasure maps after trading it away), and Utopia no longer re-rolls its 5
+  effects.
+
 ## 26.3-1.3.0 — 2026-12-14
 
 ### Added

@@ -211,6 +211,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.TeamColor;
 import net.minecraft.world.phys.Vec3;
 import com.castbingo.hexbingo.network.HexDiceRollPayload;
+import com.castbingo.hexbingo.network.HexDemonPactStatePayload;
 import com.castbingo.hexbingo.network.HexSealPayload;
 import com.castbingo.hexbingo.network.HexAllMineLockPayload;
 import com.castbingo.hexbingo.network.HexDragonGrowthPayload;
@@ -608,7 +609,15 @@ public final class HexEffects {
       "card_shuffle",
       "card_recast",
       "destiny_dice",
-      "ascetic"
+      "ascetic",
+      // 获得即结算、且 clearAll 不会回收/重放的副作用：重建时跳过，避免重复发物品、重复刷怪或重掷结果
+      "item",
+      "summon_bees",
+      "travel_frog",
+      "raven_mouth",
+      "utopia",
+      "soul_out",
+      "dragon_rider"
    );
    // 潘是对的：一次性全队重掷标记
    private static final Set<UUID> PAN_USED = new HashSet<>();
@@ -704,7 +713,9 @@ public final class HexEffects {
       Attributes.BLOCK_BREAK_SPEED,
       Attributes.BLOCK_INTERACTION_RANGE,
       Attributes.ENTITY_INTERACTION_RANGE,
-      Attributes.SCALE
+      Attributes.SCALE,
+      Attributes.GRAVITY,
+      Attributes.JUMP_STRENGTH
    };
    private static final List<EntityType<? extends Mob>> FAE_TYPES = List.of(EntityTypes.WOLF, EntityTypes.CAT, EntityTypes.FOX, EntityTypes.RABBIT);
    // 饕餮盛宴：累计进食次数 -> 体型加成
@@ -723,7 +734,12 @@ public final class HexEffects {
       MobEffects.SLOW_FALLING,
       MobEffects.DOLPHINS_GRACE,
       MobEffects.HUNGER,
-      MobEffects.HERO_OF_THE_VILLAGE
+      MobEffects.HERO_OF_THE_VILLAGE,
+      MobEffects.SLOWNESS,
+      MobEffects.MINING_FATIGUE,
+      MobEffects.DARKNESS,
+      MobEffects.BLINDNESS,
+      MobEffects.NAUSEA
    };
    private static final Holder<MobEffect>[] FEAST_BUFFS = new Holder[]{
       MobEffects.SPEED,
@@ -1509,7 +1525,7 @@ public final class HexEffects {
                            ensureFlightRocket(var0);
                            break;
                         case "demon_pact":
-                           applyDemonPactAttribute(var0, var4, var7);
+                           applyDemonPactState(var0, var4, var7);
                      }
                   }
                }
@@ -1519,12 +1535,33 @@ public final class HexEffects {
    }
 
    public static void clearAll(ServerPlayer var0) {
+      clearAll(var0, null);
+   }
+
+   /**
+    * keepHexes 不为 null 时表示「梭哈赌输后仍保留的海克斯」：
+    * 这些海克斯对应的持久状态（龙、灵魂出窍、任务护盾、终极刷新次数、饕餮体型等）需要保留，不能被 clearAll 清掉。
+    */
+   public static void clearAll(ServerPlayer var0, Collection<String> keepHexes) {
+      boolean keepFeast = keepHexes != null && keepHexes.contains("gluttonous_feast");
+      boolean keepLouis = keepHexes != null && keepHexes.contains("louis_xvi");
+      boolean keepUltimate = keepHexes != null && keepHexes.contains("ultimate_refresh");
+      boolean keepTaskShield = keepHexes != null && keepHexes.contains("task_shield");
+      boolean keepDragon = keepHexes != null && keepHexes.contains("dragon_rider");
+      boolean keepSoulOut = keepHexes != null && keepHexes.contains("soul_out");
+      boolean keepAllMine = keepHexes != null && keepHexes.contains(HexRegistry.ALL_MINE);
+      boolean keepDemonPact = keepHexes != null && keepHexes.contains("demon_pact");
       // 海克斯被换走/重抽/对局重置时，回收该海克斯发放的技能物品
       removeGrantedItems(var0);
       restoreFae(var0);
-      FEAST_SCALE.remove(var0.getUUID());
+      if (!keepFeast) {
+         FEAST_SCALE.remove(var0.getUUID());
+      }
+
       restorePumpkin(var0);
-      endSoulOut(var0);
+      if (!keepSoulOut) {
+         endSoulOut(var0);
+      }
       FAE_COOLDOWN.remove(var0.getUUID());
       HOOK_COOLDOWN.remove(var0.getUUID());
       DASH_COOLDOWN.remove(var0.getUUID());
@@ -1556,7 +1593,10 @@ public final class HexEffects {
       BP_JAM_PLAYER.remove(var0.getUUID());
       var0.removeTag(BLACK_MARKET_USED_TAG);
       DICE_NEXT.remove(var0.getUUID());
-      LOUIS_PENDING.remove(var0.getUUID());
+      if (!keepLouis) {
+         LOUIS_PENDING.remove(var0.getUUID());
+      }
+
       MIRROR_USED.remove(var0.getUUID());
       BLANK_USED.remove(var0.getUUID());
       restoreTransform(var0);
@@ -1568,30 +1608,33 @@ public final class HexEffects {
       PET_TIMER.remove(var0.getUUID());
       PET_DISMISSED.remove(var0.getUUID());
       discardSummonedPets(var0);
-      Phantom var14 = DRAGON_PETS.remove(var0.getUUID());
-      if (var14 != null) {
-         if (var0.getVehicle() == var14) {
-            var0.stopRiding();
+      if (!keepDragon) {
+         Phantom var14 = DRAGON_PETS.remove(var0.getUUID());
+         if (var14 != null) {
+            if (var0.getVehicle() == var14) {
+               var0.stopRiding();
+            }
+
+            var14.discard();
          }
 
-         var14.discard();
+         DRAGON_GROWTH.remove(var0.getUUID());
+         ItemStack var15 = DRAGON_SADDLE.remove(var0.getUUID());
+         if (var15 != null && !var15.isEmpty()) {
+            var0.addItem(var15);
+         }
+
+         if (!var0.hasDisconnected()) {
+            clearDragonGrowth(var0);
+         }
+
+         cancelIncubation(var0.getUUID(), false);
       }
 
       DRAGON_ANGLES.remove(var0.getUUID());
       DRAGON_SOUND_TIMER.remove(var0.getUUID());
-      DRAGON_GROWTH.remove(var0.getUUID());
       DRAGON_VELOCITY.remove(var0.getUUID());
       DRAGON_INPUT.remove(var0.getUUID());
-      ItemStack var15 = DRAGON_SADDLE.remove(var0.getUUID());
-      if (var15 != null && !var15.isEmpty()) {
-         var0.addItem(var15);
-      }
-
-      if (!var0.hasDisconnected()) {
-         clearDragonGrowth(var0);
-      }
-
-      cancelIncubation(var0.getUUID(), false);
       endBatForm(var0, false);
       endSwordFly(var0, false);
       endEndExile(var0, false);
@@ -1628,16 +1671,34 @@ public final class HexEffects {
       MinecraftServer var17 = var0.level().getServer();
       if (var17 != null) {
          HexGameData var30 = HexGameData.get(var17);
-         var30.clearRefreshCharges(var0.getUUID());
-         var30.clearAllMineUsed(var0.getUUID());
+         if (!keepDemonPact) {
+            int varDemonParts = var30.demonPactParts(var0.getUUID());
+            if (varDemonParts != 0) {
+               if ((varDemonParts & HexDemonPactStatePayload.PART_EYE) != 0) {
+                  var0.removeEffect(MobEffects.NAUSEA);
+                  var0.removeEffect(MobEffects.BLINDNESS);
+               }
+
+               var30.clearDemonPact(var0.getUUID());
+            }
+         }
+
+         if (!keepUltimate) {
+            var30.clearRefreshCharges(var0.getUUID());
+         }
+
+         if (!keepAllMine) {
+            var30.clearAllMineUsed(var0.getUUID());
+         }
+
          var30.clearSpyUsed(var0.getUUID());
       }
 
       // 任务护盾：本队已无人持有该海克斯时释放锁定任务，避免换掉海克斯后任务永久锁死
       Team var16 = team(var0);
       if (var16 != null) {
-         boolean var18 = false;
-         if (var17 != null) {
+         boolean var18 = keepTaskShield;
+         if (!var18 && var17 != null) {
             for (UUID var19 : var16.getPlayers()) {
                if (!var19.equals(var0.getUUID())) {
                   ServerPlayer var20 = var17.getPlayerList().getPlayer(var19);
@@ -1672,6 +1733,11 @@ public final class HexEffects {
                var0.removeEffect(var11);
             }
          }
+      }
+
+      // 饕餮盛宴：属性修饰符已被上面统一清掉，保留海克斯时按原层数补回体型加成
+      if (keepFeast) {
+         applyFeastScale(var0);
       }
    }
 
@@ -3810,18 +3876,24 @@ public final class HexEffects {
    }
 
    private static void summonTravelFrog(ServerPlayer var0) {
-      if (var0.level() instanceof ServerLevel var1) {
-         Frog var3 = (Frog)EntityTypes.FROG.create(var1, EntitySpawnReason.MOB_SUMMONED);
+      spawnTravelFrog(var0, true);
+   }
+
+   private static void spawnTravelFrog(ServerPlayer var0, boolean var1) {
+      if (var0.level() instanceof ServerLevel var2) {
+         Frog var3 = (Frog)EntityTypes.FROG.create(var2, EntitySpawnReason.MOB_SUMMONED);
          if (var3 != null) {
             var3.setPos(var0.getX() + 1.0, var0.getY(), var0.getZ());
             var3.setCustomName(Component.literal("旅行青蛙"));
             var3.setCustomNameVisible(true);
             var3.setPersistenceRequired();
             var3.setPermanentlyInvulnerable(true);
-            var1.addFreshEntity(var3);
+            var2.addFreshEntity(var3);
             // 登记为召唤物：重抽海克斯 / 死亡清理时一并回收，避免永久无敌青蛙残留
             SUMMONED_PETS.computeIfAbsent(var0.getUUID(), var6 -> new ArrayList<>()).add(var3);
-            var0.sendSystemMessage(Component.translatable("hexbingo.msg.frog_summon").withStyle(ChatFormatting.AQUA));
+            if (var1) {
+               var0.sendSystemMessage(Component.translatable("hexbingo.msg.frog_summon").withStyle(ChatFormatting.AQUA));
+            }
          }
       }
    }
@@ -4309,10 +4381,9 @@ public final class HexEffects {
       }
    }
 
-   private static void ravenMouth(ServerPlayer var0) {
-      Parrot var1 = null;
+   private static void spawnRavenParrot(ServerPlayer var0) {
       if (var0.level() instanceof ServerLevel var2) {
-         var1 = (Parrot)EntityTypes.PARROT.create(var2, EntitySpawnReason.MOB_SUMMONED);
+         Parrot var1 = (Parrot)EntityTypes.PARROT.create(var2, EntitySpawnReason.MOB_SUMMONED);
          if (var1 != null) {
             var1.setPos(var0.getX() + 1.0, var0.getY(), var0.getZ());
             var1.setCustomName(Component.literal("乌鸦嘴"));
@@ -4325,7 +4396,10 @@ public final class HexEffects {
             SUMMONED_PETS.computeIfAbsent(var0.getUUID(), var6 -> new ArrayList<>()).add(var1);
          }
       }
+   }
 
+   private static void ravenMouth(ServerPlayer var0) {
+      spawnRavenParrot(var0);
       MinecraftServer var7 = var0.level().getServer();
       if (var7 != null) {
          Bingo var8 = Bingo.get(var7.overworld());
@@ -8385,11 +8459,18 @@ public final class HexEffects {
          }
 
          if (var0.getEntity() instanceof Sheep && hasHex(var20, "sheep_wool")) {
-            Entity var7 = var0.getEntity();
+            ThreadLocalRandom var7 = ThreadLocalRandom.current();
+            // 50% 概率随机掉落 1-3 个物品，随机池与仆从大师一致（不写进描述）
+            if (var7.nextDouble() < 0.5) {
+               Entity var8 = var0.getEntity();
+               int var9 = 1 + var7.nextInt(3);
 
-            for (int var8 = 0; var8 < 2; var8++) {
-               Item var9 = Items.WOOL.pick(DyeColor.byId(ThreadLocalRandom.current().nextInt(16)));
-               var0.getDrops().add(new ItemEntity(var2, var7.getX(), var7.getY() + 0.5, var7.getZ(), new ItemStack(var9)));
+               for (int var10 = 0; var10 < var9; var10++) {
+                  Item var11 = randomPetItem();
+                  if (var11 != null) {
+                     var0.getDrops().add(new ItemEntity(var2, var8.getX(), var8.getY() + 0.5, var8.getZ(), new ItemStack(var11)));
+                  }
+               }
             }
          }
 
@@ -8557,6 +8638,11 @@ public final class HexEffects {
    }
 
    private static void grantRandomHex(ServerPlayer var0, String var1, String prefix) {
+      grantRandomHex(var0, List.of(var1), prefix);
+   }
+
+   // 从指定颜色档位合并后的奖池里随机抽取一个未拥有的海克斯
+   private static void grantRandomHex(ServerPlayer var0, List<String> var1, String prefix) {
       MinecraftServer var2 = var0.level().getServer();
       if (var2 != null && GRANT_DEPTH.get() < 8) {
          HexGameData var3 = HexGameData.get(var2);
@@ -8569,14 +8655,17 @@ public final class HexEffects {
             UUID var4 = var0.getUUID();
             ArrayList var5 = new ArrayList();
 
-            for (Hex var7 : HexRegistry.byColor(HexColor.byId(var1))) {
-               if (!var3.hexes(var4).contains(var7.id())
-                  && !var7.id().equals(HexRegistry.OFFER_UPGRADE)
-                  && !var7.id().equals(HexRegistry.ASCETIC)
-                  && !var7.id().equals(HexRegistry.ALL_MINE)
-                  && !var7.id().equals("still_water")
-                  && !(isEndExiled(var0) && var7.id().equals("star_voyage"))) {
-                  var5.add(var7);
+            for (String var14 : var1) {
+               for (Hex var7 : HexRegistry.byColor(HexColor.byId(var14))) {
+                  if (!var3.hexes(var4).contains(var7.id())
+                     && !var7.id().equals(HexRegistry.OFFER_UPGRADE)
+                     && !var7.id().equals(HexRegistry.ASCETIC)
+                     && !var7.id().equals(HexRegistry.ALL_MINE)
+                     && !var7.id().equals("still_water")
+                     && !(isEndExiled(var0) && var7.id().equals("star_voyage"))
+                     && !var5.contains(var7)) {
+                     var5.add(var7);
+                  }
                }
             }
 
@@ -8596,7 +8685,13 @@ public final class HexEffects {
                   }
 
                   var0.sendSystemMessage(
-                     Component.translatable("hexbingo.msg.random_hex", new Object[]{Component.translatable("hexbingo.hex." + var12.id() + ".name")})
+                     Component.translatable(
+                           "hexbingo.msg.random_hex",
+                           new Object[]{
+                              Component.translatable("hexbingo.color." + var12.color().id),
+                              Component.translatable("hexbingo.hex." + var12.id() + ".name")
+                           }
+                        )
                         .withStyle(ChatFormatting.LIGHT_PURPLE)
                   );
                } finally {
@@ -8664,7 +8759,13 @@ public final class HexEffects {
             }
 
             var0.sendSystemMessage(
-               Component.translatable("hexbingo.msg.random_hex", new Object[]{Component.translatable("hexbingo.hex." + var14.id() + ".name")})
+               Component.translatable(
+                     "hexbingo.msg.random_hex",
+                     new Object[]{
+                        Component.translatable("hexbingo.color." + var14.color().id),
+                        Component.translatable("hexbingo.hex." + var14.id() + ".name")
+                     }
+                  )
                   .withStyle(ChatFormatting.LIGHT_PURPLE)
             );
          } finally {
@@ -10442,7 +10543,7 @@ public final class HexEffects {
       }
    }
 
-   // 梭哈：按 I 键消耗 4 个金块 + 2 个钻石块，赌一个随机金色海克斯或失去 1 个已有海克斯
+   // 梭哈：按 I 键消耗 6 个金块，赌一个随机金色或彩色海克斯，或失去 1 个已有海克斯
    private static void giveAllInItem(ServerPlayer var0) {
       if (!hasNamedItem(var0, "梭哈")) {
          var0.addItem(questItem(Items.GOLD_NUGGET, "梭哈", "hexbingo.item.all_in.lore"));
@@ -10456,35 +10557,32 @@ public final class HexEffects {
       }
 
       ArrayList<String> var1 = lossableHexes(var0);
-      if (var1.isEmpty()) {
-         var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_none").withStyle(ChatFormatting.GRAY));
-         return true;
-      }
-
       NonNullList<ItemStack> var2 = var0.getInventory().getNonEquipmentItems();
       int var3 = countItems(var2, Items.GOLD_BLOCK);
-      int var4 = countItems(var2, Items.DIAMOND_BLOCK);
 
-      if (var3 < 4 || var4 < 2) {
+      if (var3 < 6) {
          var0.sendSystemMessage(
-            Component.translatable(
-                  "hexbingo.msg.all_in_gold", new Object[]{Component.literal(Integer.toString(var3)), Component.literal(Integer.toString(var4))}
-               )
+            Component.translatable("hexbingo.msg.all_in_gold", new Object[]{Component.literal(Integer.toString(var3))})
                .withStyle(ChatFormatting.GRAY)
          );
          return true;
       }
 
-      consumeItems(var2, Items.GOLD_BLOCK, 4);
-      consumeItems(var2, Items.DIAMOND_BLOCK, 2);
+      consumeItems(var2, Items.GOLD_BLOCK, 6);
       var0.containerMenu.broadcastChanges();
       var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_use").withStyle(ChatFormatting.GOLD));
       // 已拥有海克斯越多，失去概率越高（上限 90%），具体数值不写进描述
       double var6 = Math.min(0.9, 0.5 + 0.05 * hexes(var0).size());
       if (ThreadLocalRandom.current().nextDouble() < var6) {
-         loseRandomHex(var0, var1);
+         if (var1.isEmpty()) {
+            // 只剩「梭哈」自身（或没有其它可失去的海克斯）：梭哈不能把自己取消掉，否则玩家将无法再梭哈
+            var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_self_keep").withStyle(ChatFormatting.DARK_RED));
+         } else {
+            loseRandomHex(var0, var1);
+         }
       } else {
-         grantRandomHex(var0, "gold", "all_in");
+         // 梭哈奖池：金色 + 彩色海克斯合并随机（随机到质变类等海克斯时可能把梭哈换掉，属于正常设计）
+         grantRandomHex(var0, List.of("gold", "prismatic"), "all_in");
       }
 
       return true;
@@ -10493,7 +10591,9 @@ public final class HexEffects {
    private static ArrayList<String> lossableHexes(ServerPlayer var0) {
       ArrayList<String> var1 = new ArrayList<>();
       for (Hex var3 : hexes(var0)) {
-         if (!var3.id().equals(HexRegistry.ALL_MINE) && !var3.id().equals(HexRegistry.ASCETIC) && !var3.id().equals(HexRegistry.OFFER_UPGRADE)) {
+         // 「梭哈」自身永远不参与失去，避免把自己取消掉后玩家无法再梭哈
+         if (!var3.id().equals(HexRegistry.ALL_MINE) && !var3.id().equals(HexRegistry.ASCETIC) && !var3.id().equals(HexRegistry.OFFER_UPGRADE)
+            && !var3.id().equals("all_in")) {
             var1.add(var3.id());
          }
       }
@@ -10541,11 +10641,50 @@ public final class HexEffects {
       UUID var4 = var0.getUUID();
       String var5 = var1.get(ThreadLocalRandom.current().nextInt(var1.size()));
       ArrayList<String> var6 = new ArrayList<>(var3.hexes(var4));
+      Map<String, String> var7 = var3.grantedPrefixes(var4);
       var6.remove(var5);
+
+      // 重建前快照：这些状态会被 clearAll 清掉或需要特殊处理，保住剩余海克斯的既有状态
+      boolean varKeepFrog = false;
+      List<Entity> varPets = SUMMONED_PETS.get(var4);
+      if (varPets != null && var6.contains("travel_frog")) {
+         for (Entity varPet : varPets) {
+            if (varPet instanceof Frog && !varPet.isRemoved()) {
+               varKeepFrog = true;
+               break;
+            }
+         }
+      }
+
+      boolean varHadDragon = DRAGON_PETS.containsKey(var4);
+      boolean varHadDragonEgg = var6.contains("dragon_rider") && hasNamedItem(var0, "龙蛋");
+      // 理想国：保留已随机到的 5 个永久药水效果，避免赌输重建时重新随机（还能反复刷掉负面效果）
+      List<MobEffectInstance> varUtopiaEffects = new ArrayList<>();
+      if (var6.contains("utopia")) {
+         Hex varLostHex = HexRegistry.byId(var5);
+         HashSet<Holder<MobEffect>> varLostEffects = new HashSet<>();
+         if (varLostHex != null) {
+            for (HexEffect varLostEffect : varLostHex.effects()) {
+               if (varLostEffect.type.equals("effect")) {
+                  Holder<MobEffect> varHolder = effect(varLostEffect.key);
+                  if (varHolder != null) {
+                     varLostEffects.add(varHolder);
+                  }
+               }
+            }
+         }
+
+         for (MobEffectInstance varInstance : var0.getActiveEffects()) {
+            if (varInstance.isInfiniteDuration() && !varLostEffects.contains(varInstance.getEffect())) {
+               varUtopiaEffects.add(varInstance);
+            }
+         }
+      }
+
       GRANT_DEPTH.set(GRANT_DEPTH.get() + 1);
 
       try {
-         clearAll(var0);
+         clearAll(var0, var6);
          var3.hexes(var4).clear();
          var3.clearGranted(var4);
 
@@ -10553,24 +10692,49 @@ public final class HexEffects {
             Hex var9 = HexRegistry.byId(var8);
             if (var9 != null) {
                var3.addHex(var4, var8);
-               var3.markGranted(var4, var8, "all_in");
+               // 保留剩余海克斯原有的来源前缀，避免输掉后全部被误标成「梭哈」
+               var3.markGranted(var4, var8, var7.get(var8));
 
                for (int var10 = 0; var10 < var9.effects().size(); var10++) {
                   HexEffect var11 = (HexEffect)var9.effects().get(var10);
-                  // 「获得即结算」的奖励型效果不重放，避免赌输反而白拿箱子/海克斯/任务
-                  if (ALL_IN_SKIP_REPLAY.contains(var11.type)) {
+                  // 恶魔契约只按已献祭部位补回对应惩罚，不重复给献祭奖励/任务
+                  if (var11.type.equals("demon_pact")) {
+                     applyDemonPactState(var0, var8, var10);
                      continue;
                   }
 
-                  // 恶魔契约只补回生命上限惩罚，不重发铁套、不重复完成任务
-                  if (var11.type.equals("demon_pact")) {
-                     applyDemonPactAttribute(var0, var8, var10);
+                  // 乌鸦嘴只补回鹦鹉，不重新随机完成/退回任务
+                  if (var11.type.equals("raven_mouth")) {
+                     spawnRavenParrot(var0);
+                     continue;
+                  }
+
+                  // 旅行青蛙只在原本还活着时补回，避免交易掉青蛙后靠赌输反复刷藏宝图
+                  if (var11.type.equals("travel_frog")) {
+                     if (varKeepFrog) {
+                        spawnTravelFrog(var0, false);
+                     }
+                     continue;
+                  }
+
+                  // 「获得即结算」的奖励型效果不重放，避免赌输反而白拿箱子/海克斯/任务
+                  if (ALL_IN_SKIP_REPLAY.contains(var11.type)) {
                      continue;
                   }
 
                   applyImmediate(var0, var8, var10, var11);
                }
             }
+         }
+
+         // 补回理想国已经随机好的永久药水效果（存在其它海克斯的同名效果重复添加也无副作用）
+         for (MobEffectInstance varInstance : varUtopiaEffects) {
+            var0.addEffect(new MobEffectInstance(varInstance.getEffect(), -1, varInstance.getAmplifier(), true, false, false));
+         }
+
+         // 驯龙高手：龙还在时由 clearAll(keepHexes) 保留；只有龙蛋还在背包里才补回龙蛋
+         if (var6.contains("dragon_rider") && !varHadDragon && varHadDragonEgg) {
+            var0.addItem(questItem(Items.DRAGON_EGG, "龙蛋", "hexbingo.item.dragon_egg.lore"));
          }
       } finally {
          GRANT_DEPTH.set(GRANT_DEPTH.get() - 1);
@@ -10866,48 +11030,216 @@ public final class HexEffects {
       return true;
    }
 
-   // 恶魔契约：扣生命上限、允许受伤、完成 1 个 Bingo 任务
-   private static void applyDemonPact(ServerPlayer var0, String var1, int var2) {
-      applyDemonPactAttribute(var0, var1, var2);
-      if (var0.getHealth() > var0.getMaxHealth()) {
-         var0.setHealth(var0.getMaxHealth());
-      }
+   private static final String[] DEMON_PACT_PART_IDS = new String[]{"eye", "legs", "hands", "heart"};
 
-      giveDemonPactArmor(var0);
+   // 恶魔契约：获得时不再立刻扣血/发铁套/完成任务，而是提示按 U 打开献祭界面
+   private static void applyDemonPact(ServerPlayer var0, String var1, int var2) {
       MinecraftServer var3 = var0.level().getServer();
       if (var3 != null) {
-         Bingo var4 = Bingo.get(var3.overworld());
-         Team var5 = var4.getTeam(var0);
-         int var6 = var4.tasks().size();
-         if (var5 != null && var6 > 0) {
-            int var7 = -1;
-            int var8 = -1;
-
-            for (int var9 = 0; var9 < var6; var9++) {
-               if (!var5.completed(var9)
-                  && !var5.locked(var9)
-                  && !isSealed(var3, var9)
-                  && var4.task(var9).getType() != TaskTypeEmpty.INSTANCE
-                  && var4.task(var9).weight() > var8) {
-                  var8 = var4.task(var9).weight();
-                  var7 = var9;
-               }
-            }
-
-            if (var7 >= 0) {
-               var5.complete(var7);
-               var4.checkWin();
-               var0.sendSystemMessage(
-                  Component.translatable("hexbingo.msg.demon_pact_task", new Object[]{var4.task(var7).contentName(var3)})
-                     .withStyle(ChatFormatting.GOLD)
-               );
-            } else {
-               var0.sendSystemMessage(Component.translatable("hexbingo.msg.demon_pact_none").withStyle(ChatFormatting.GRAY));
-            }
-         }
+         HexGameData.get(var3).clearDemonPact(var0.getUUID());
       }
 
       var0.sendSystemMessage(Component.translatable("hexbingo.msg.demon_pact").withStyle(ChatFormatting.RED));
+   }
+
+   // 按 U：有恶魔契约时请求服务端同步已献祭状态并打开献祭界面
+   public static void openDemonPact(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 == null) {
+         return;
+      }
+
+      if (!hasHex(var0, "demon_pact")) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.demon_pact_required").withStyle(ChatFormatting.GRAY));
+         return;
+      }
+
+      PacketDistributor.sendToPlayer(
+         var0, new HexDemonPactStatePayload(HexGameData.get(var1).demonPactParts(var0.getUUID())), new CustomPacketPayload[0]
+      );
+   }
+
+   // 献祭一个部位：施加对应惩罚 + 从彩色池随机获得一个海克斯；四个部位全部献祭后 75% 概率解锁一个随机 Bingo 任务
+   public static void sacrificeDemonPactPart(ServerPlayer var0, int var1) {
+      MinecraftServer var2 = var0.level().getServer();
+      if (var2 == null || var1 < 0 || var1 >= DEMON_PACT_PART_IDS.length || !hasHex(var0, "demon_pact")) {
+         return;
+      }
+
+      HexGameData var3 = HexGameData.get(var2);
+      if (var3.hexesLocked()) {
+         var0.sendSystemMessage(Component.translatable("hexbingo.msg.hex_locked").withStyle(ChatFormatting.DARK_GRAY));
+         return;
+      }
+
+      int var4 = 1 << var1;
+      UUID var5 = var0.getUUID();
+      if (!var3.addDemonPactPart(var5, var4)) {
+         return;
+      }
+
+      if (var4 == HexDemonPactStatePayload.PART_EYE) {
+         long var6 = System.currentTimeMillis();
+         var3.setDemonPactEyeTimers(var5, var6 + 60000L, var6 + 180000L);
+      }
+
+      applyDemonPactState(var0, "demon_pact", 0);
+      var0.sendSystemMessage(
+         Component.translatable("hexbingo.msg.demon_pact_sacrificed", new Object[]{Component.translatable("hexbingo.demon.part." + DEMON_PACT_PART_IDS[var1])})
+            .withStyle(ChatFormatting.RED)
+      );
+      grantRandomHex(var0, List.of("prismatic"), "demon_pact");
+      PacketDistributor.sendToPlayer(var0, new HexDemonPactStatePayload(var3.demonPactParts(var5)), new CustomPacketPayload[0]);
+      if (var3.demonPactParts(var5) == HexDemonPactStatePayload.ALL_PARTS) {
+         if (ThreadLocalRandom.current().nextDouble() < 0.75) {
+            unlockRandomDemonPactTask(var0, var2);
+         } else {
+            var0.sendSystemMessage(Component.translatable("hexbingo.msg.demon_pact_all_fail").withStyle(ChatFormatting.GRAY));
+         }
+      }
+   }
+
+   // 按已献祭部位恢复对应惩罚（加入/重生/跨维度/梭哈赌输重建时调用）
+   private static void applyDemonPactState(ServerPlayer var0, String var1, int var2) {
+      MinecraftServer var3 = var0.level().getServer();
+      if (var3 == null) {
+         return;
+      }
+
+      HexGameData var4 = HexGameData.get(var3);
+      int var5 = var4.demonPactParts(var0.getUUID());
+      if (var5 == 0) {
+         return;
+      }
+
+      if ((var5 & HexDemonPactStatePayload.PART_HEART) != 0) {
+         applyDemonPactAttribute(var0, var1, var2);
+         if (var0.getHealth() > var0.getMaxHealth()) {
+            var0.setHealth(var0.getMaxHealth());
+         }
+      }
+
+      if ((var5 & HexDemonPactStatePayload.PART_LEGS) != 0) {
+         // 腿：重力翻倍 + 跳跃归零 + 永久缓慢 III
+         AttributeInstance var6 = var0.getAttribute(Attributes.GRAVITY);
+         if (var6 != null) {
+            var6.addOrUpdateTransientModifier(new AttributeModifier(modifierId("demon_pact_legs", 0), 1.0, Operation.ADD_MULTIPLIED_BASE));
+         }
+
+         AttributeInstance var7 = var0.getAttribute(Attributes.JUMP_STRENGTH);
+         if (var7 != null) {
+            var7.addOrUpdateTransientModifier(new AttributeModifier(modifierId("demon_pact_legs", 1), -1.0, Operation.ADD_MULTIPLIED_TOTAL));
+         }
+
+         ensureDemonPactEffect(var0, MobEffects.SLOWNESS, 2);
+      }
+
+      if ((var5 & HexDemonPactStatePayload.PART_HANDS) != 0) {
+         // 手：方块与实体交互距离减半 + 永久挖掘疲劳 I
+         AttributeInstance var8 = var0.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
+         if (var8 != null) {
+            var8.addOrUpdateTransientModifier(new AttributeModifier(modifierId("demon_pact_hands", 0), -0.5, Operation.ADD_MULTIPLIED_BASE));
+         }
+
+         AttributeInstance var9 = var0.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
+         if (var9 != null) {
+            var9.addOrUpdateTransientModifier(new AttributeModifier(modifierId("demon_pact_hands", 1), -0.5, Operation.ADD_MULTIPLIED_BASE));
+         }
+
+         ensureDemonPactEffect(var0, MobEffects.MINING_FATIGUE, 0);
+      }
+
+      if ((var5 & HexDemonPactStatePayload.PART_EYE) != 0) {
+         ensureDemonPactEye(var0, var4);
+      }
+   }
+
+   // 永久效果：缺失或被牛奶清掉后由 tickDemonPact 每 tick 补回
+   private static void ensureDemonPactEffect(ServerPlayer var0, Holder<MobEffect> var1, int var2) {
+      MobEffectInstance var3 = var0.getEffect(var1);
+      if (var3 == null || !var3.isInfiniteDuration() || var3.getAmplifier() < var2) {
+         var0.addEffect(new MobEffectInstance(var1, -1, var2, true, false, false));
+      }
+   }
+
+   // 眼睛：1 分钟反胃 + 3 分钟失明 + 无限黑暗；按截止时间补回，牛奶无法解除
+   private static void ensureDemonPactEye(ServerPlayer var0, HexGameData var1) {
+      UUID var2 = var0.getUUID();
+      long var3 = System.currentTimeMillis();
+      ensureDemonPactTimedEffect(var0, MobEffects.NAUSEA, 0, var1.demonPactEyeNauseaUntil(var2), var3);
+      ensureDemonPactTimedEffect(var0, MobEffects.BLINDNESS, 0, var1.demonPactEyeBlindUntil(var2), var3);
+      ensureDemonPactEffect(var0, MobEffects.DARKNESS, 0);
+   }
+
+   private static void ensureDemonPactTimedEffect(ServerPlayer var0, Holder<MobEffect> var1, int var2, long var3, long var4) {
+      if (var3 <= var4) {
+         return;
+      }
+
+      int var5 = (int)Math.max(1L, (var3 - var4 + 49L) / 50L);
+      MobEffectInstance var6 = var0.getEffect(var1);
+      if (var6 == null || var6.getAmplifier() < var2 || !var6.isInfiniteDuration() && var6.getDuration() < var5 - 5) {
+         var0.addEffect(new MobEffectInstance(var1, var5, var2, false, true, true));
+      }
+   }
+
+   // 每 tick 维持恶魔契约的永久效果，防止喝牛奶或其它移除效果绕过限制
+   public static void tickDemonPact(ServerPlayer var0) {
+      if (!hasHex(var0, "demon_pact")) {
+         return;
+      }
+
+      MinecraftServer var1 = var0.level().getServer();
+      if (var1 == null) {
+         return;
+      }
+
+      HexGameData var2 = HexGameData.get(var1);
+      int var3 = var2.demonPactParts(var0.getUUID());
+      if (var3 == 0) {
+         return;
+      }
+
+      if ((var3 & HexDemonPactStatePayload.PART_LEGS) != 0) {
+         ensureDemonPactEffect(var0, MobEffects.SLOWNESS, 2);
+      }
+
+      if ((var3 & HexDemonPactStatePayload.PART_HANDS) != 0) {
+         ensureDemonPactEffect(var0, MobEffects.MINING_FATIGUE, 0);
+      }
+
+      if ((var3 & HexDemonPactStatePayload.PART_EYE) != 0) {
+         ensureDemonPactEye(var0, var2);
+      }
+   }
+
+   private static void unlockRandomDemonPactTask(ServerPlayer var0, MinecraftServer var1) {
+      Bingo var2 = Bingo.get(var1.overworld());
+      Team var3 = var2.getTeam(var0);
+      int var4 = var2.tasks().size();
+      if (var3 != null && var4 > 0) {
+         ArrayList<Integer> var5 = new ArrayList<>();
+
+         for (int var6 = 0; var6 < var4; var6++) {
+            if (!var3.completed(var6)
+               && !var3.locked(var6)
+               && !isSealed(var1, var6)
+               && var2.task(var6).getType() != TaskTypeEmpty.INSTANCE) {
+               var5.add(var6);
+            }
+         }
+
+         if (!var5.isEmpty()) {
+            int var7 = var5.get(ThreadLocalRandom.current().nextInt(var5.size()));
+            completeTask(var1, var2, var3, var7);
+            var0.sendSystemMessage(
+               Component.translatable("hexbingo.msg.demon_pact_task", new Object[]{var2.task(var7).contentName(var1)}).withStyle(ChatFormatting.GOLD)
+            );
+            return;
+         }
+      }
+
+      var0.sendSystemMessage(Component.translatable("hexbingo.msg.demon_pact_none").withStyle(ChatFormatting.GRAY));
    }
 
    private static void applyDemonPactAttribute(ServerPlayer var0, String var1, int var2) {
@@ -10929,16 +11261,6 @@ public final class HexEffects {
          double var8 = Math.max(0.0, Math.min(10.0, var7 - 2.0));
          var3.addOrUpdateTransientModifier(new AttributeModifier(var4, -var8, Operation.ADD_VALUE));
       }
-   }
-
-   private static void giveDemonPactArmor(ServerPlayer var0) {
-      Item[] var1 = new Item[]{Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS};
-
-      for (Item var5 : var1) {
-         var0.addItem(randomlyEnchantedArmor(var0, var5));
-      }
-
-      var0.sendSystemMessage(Component.translatable("hexbingo.msg.demon_pact_armor").withStyle(ChatFormatting.GOLD));
    }
 
    private static ItemStack randomlyEnchantedArmor(ServerPlayer var0, Item var1) {
@@ -10986,6 +11308,22 @@ public final class HexEffects {
 
    public static boolean isDemonPact(ServerPlayer var0) {
       return hasHex(var0, "demon_pact");
+   }
+
+   // 心已献祭：允许受到伤害并扣血
+   public static boolean hasDemonPactHeart(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      return var1 != null
+         && hasHex(var0, "demon_pact")
+         && (HexGameData.get(var1).demonPactParts(var0.getUUID()) & HexDemonPactStatePayload.PART_HEART) != 0;
+   }
+
+   // 腿已献祭：不能跳跃（与 JUMP_STRENGTH 归零双保险，避免跳跃提升等效果绕过）
+   public static boolean hasDemonPactLegs(ServerPlayer var0) {
+      MinecraftServer var1 = var0.level().getServer();
+      return var1 != null
+         && hasHex(var0, "demon_pact")
+         && (HexGameData.get(var1).demonPactParts(var0.getUUID()) & HexDemonPactStatePayload.PART_LEGS) != 0;
    }
 
    // 终极刷新：记录一次可用的刷新次数，并给 2 个原版战利品箱

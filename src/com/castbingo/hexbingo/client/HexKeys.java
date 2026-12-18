@@ -6,6 +6,7 @@
 package com.castbingo.hexbingo.client;
 
 import com.castbingo.hexbingo.HexBingo;
+import com.castbingo.hexbingo.network.HexDemonPactOpenPayload;
 import com.castbingo.hexbingo.network.HexMagnetTogglePayload;
 import com.castbingo.hexbingo.network.HexMidasPayload;
 import com.castbingo.hexbingo.network.HexAllInPayload;
@@ -34,6 +35,8 @@ public final class HexKeys {
    public static final KeyMapping ALL_IN = new KeyMapping("hexbingo.key.all_in", InputConstants.KEY_I, Category.MISC);
    // 服务器娘垃圾桶改用 O 键，把 T 键完整留给吸铁石开关
    public static final KeyMapping TRASH = new KeyMapping("hexbingo.key.trash", InputConstants.KEY_O, Category.MISC);
+   // 恶魔契约献祭界面：U 键在本模组与当前按键表中未占用
+   public static final KeyMapping DEMON_PACT = new KeyMapping("hexbingo.key.demon_pact", InputConstants.KEY_U, Category.MISC);
 
    public static void register(RegisterKeyMappingsEvent var0) {
       var0.register(ROSTER);
@@ -43,6 +46,7 @@ public final class HexKeys {
       var0.register(MIDAS);
       var0.register(ALL_IN);
       var0.register(TRASH);
+      var0.register(DEMON_PACT);
    }
 
    @SubscribeEvent
@@ -87,6 +91,12 @@ public final class HexKeys {
       while (TRASH.consumeClick()) {
          if (Minecraft.getInstance().getConnection() != null) {
             ClientPacketDistributor.sendToServer(new HexTrashPayload(), new CustomPacketPayload[0]);
+         }
+      }
+
+      while (DEMON_PACT.consumeClick()) {
+         if (Minecraft.getInstance().getConnection() != null) {
+            ClientPacketDistributor.sendToServer(new HexDemonPactOpenPayload(), new CustomPacketPayload[0]);
          }
       }
    }

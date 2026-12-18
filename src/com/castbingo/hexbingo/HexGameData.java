@@ -47,6 +47,10 @@ public class HexGameData extends SavedData {
    private final Set<Integer> allMineLocked = new HashSet<>();
    private final Set<UUID> allMineUsed = new HashSet<>();
    private final Set<UUID> spyUsed = new HashSet<>();
+   // 恶魔契约：已献祭部位位图（1 眼睛 / 2 腿 / 4 手 / 8 心）与眼睛限时效果的截止时间
+   private final Map<UUID, Integer> demonPactParts = new HashMap<>();
+   private final Map<UUID, Long> demonPactEyeNausea = new HashMap<>();
+   private final Map<UUID, Long> demonPactEyeBlind = new HashMap<>();
    private boolean hexesLocked;
 
    public static HexGameData get(MinecraftServer var0) {
@@ -363,6 +367,44 @@ public class HexGameData extends SavedData {
       }
    }
 
+   public int demonPactParts(UUID var1) {
+      return this.demonPactParts.getOrDefault(var1, 0);
+   }
+
+   public boolean addDemonPactPart(UUID var1, int var2) {
+      int var3 = this.demonPactParts(var1);
+      if ((var3 & var2) != 0) {
+         return false;
+      }
+
+      this.demonPactParts.put(var1, var3 | var2);
+      this.setDirty();
+      return true;
+   }
+
+   public long demonPactEyeNauseaUntil(UUID var1) {
+      return this.demonPactEyeNausea.getOrDefault(var1, 0L);
+   }
+
+   public long demonPactEyeBlindUntil(UUID var1) {
+      return this.demonPactEyeBlind.getOrDefault(var1, 0L);
+   }
+
+   public void setDemonPactEyeTimers(UUID var1, long var2, long var4) {
+      this.demonPactEyeNausea.put(var1, var2);
+      this.demonPactEyeBlind.put(var1, var4);
+      this.setDirty();
+   }
+
+   public void clearDemonPact(UUID var1) {
+      boolean var2 = this.demonPactParts.remove(var1) != null;
+      var2 |= this.demonPactEyeNausea.remove(var1) != null;
+      var2 |= this.demonPactEyeBlind.remove(var1) != null;
+      if (var2) {
+         this.setDirty();
+      }
+   }
+
    public void clearPending(UUID var1) {
       if (this.pending.remove(var1) != null) {
          this.setDirty();
@@ -394,6 +436,9 @@ public class HexGameData extends SavedData {
       this.allMineLocked.clear();
       this.allMineUsed.clear();
       this.spyUsed.clear();
+      this.demonPactParts.clear();
+      this.demonPactEyeNausea.clear();
+      this.demonPactEyeBlind.clear();
       this.hexesLocked = false;
       this.setDirty();
    }
@@ -495,6 +540,17 @@ public class HexGameData extends SavedData {
       ListTag spyUsedTag = new ListTag();
       this.spyUsed.forEach(var1x -> spyUsedTag.add(StringTag.valueOf(var1x.toString())));
       var1.put("spyUsed", spyUsedTag);
+      CompoundTag demonPactTag = new CompoundTag();
+      this.demonPactParts.forEach((var1x, var2x) -> demonPactTag.putInt(var1x.toString(), var2x));
+      var1.put("demonPactParts", demonPactTag);
+      CompoundTag demonPactEyeTag = new CompoundTag();
+      this.demonPactParts.forEach((var1x, var2x) -> {
+         CompoundTag var3x = new CompoundTag();
+         var3x.putLong("nausea", this.demonPactEyeNausea.getOrDefault(var1x, 0L));
+         var3x.putLong("blind", this.demonPactEyeBlind.getOrDefault(var1x, 0L));
+         demonPactEyeTag.put(var1x.toString(), var3x);
+      });
+      var1.put("demonPactEye", demonPactEyeTag);
       var1.putBoolean("hexesLocked", this.hexesLocked);
       return var1;
    }
@@ -515,6 +571,9 @@ public class HexGameData extends SavedData {
       this.allMineLocked.clear();
       this.allMineUsed.clear();
       this.spyUsed.clear();
+      this.demonPactParts.clear();
+      this.demonPactEyeNausea.clear();
+      this.demonPactEyeBlind.clear();
       this.hexesLocked = false;
       this.mayhem = var1.getBooleanOr("mayhem", false);
       this.gameStart = var1.getLongOr("gameStart", 0L);
@@ -773,6 +832,34 @@ public class HexGameData extends SavedData {
             UUID usedBy = parseUuid(spyUsedList.getStringOr(i, ""));
             if (usedBy != null) {
                this.spyUsed.add(usedBy);
+            }
+         }
+      }
+
+      CompoundTag demonPactTag = var1.getCompoundOrEmpty("demonPactParts");
+
+      for (String uuidKey : demonPactTag.keySet()) {
+         UUID uuid = parseUuid(uuidKey);
+         int parts = demonPactTag.getIntOr(uuidKey, 0);
+         if (uuid != null && parts != 0) {
+            this.demonPactParts.put(uuid, parts);
+         }
+      }
+
+      CompoundTag demonPactEyeTag = var1.getCompoundOrEmpty("demonPactEye");
+
+      for (String uuidKey : demonPactEyeTag.keySet()) {
+         UUID uuid = parseUuid(uuidKey);
+         if (uuid != null) {
+            CompoundTag eyeTag = demonPactEyeTag.getCompoundOrEmpty(uuidKey);
+            long nausea = eyeTag.getLongOr("nausea", 0L);
+            long blind = eyeTag.getLongOr("blind", 0L);
+            if (nausea > 0L) {
+               this.demonPactEyeNausea.put(uuid, nausea);
+            }
+
+            if (blind > 0L) {
+               this.demonPactEyeBlind.put(uuid, blind);
             }
          }
       }

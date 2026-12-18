@@ -145,6 +145,13 @@ public final class HexClient {
       }
    }
 
+   public static void openDemonPact(int var0) {
+      Minecraft var1 = Minecraft.getInstance();
+      if (var1.player != null) {
+         var1.setScreenAndShow(new HexDemonPactScreen(var0));
+      }
+   }
+
    private HexClient() {
    }
 }

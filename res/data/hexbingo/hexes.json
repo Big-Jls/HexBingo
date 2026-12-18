@@ -955,7 +955,7 @@
                   },
                   {
                       "id":  "demon_pact",
-                      "color":  "prismatic",
+                      "color":  "gold",
                       "effects":  [
                                       {
                                           "type":  "demon_pact"

@@ -13,7 +13,7 @@
 
 ## What is this
 
-An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **154 hex augments**: 57 silver / 56 gold / 41 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
+An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **154 hex augments**: 57 silver / 57 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
 
 ## Gameplay
 
@@ -49,7 +49,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
 2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.3.0.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.3-1.3.1.jar` into the client and server `mods` folders.
 
 > Latest beta: <https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.0> (26.3 is still beta and not merged into `main`)
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
@@ -64,7 +64,8 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | **T** | Toggle the magnet item pickup; if someone in this game has Server Girl, open the 3×9 trash instead |
 | **R** | Toggle sword flight (after obtaining the matching hex) |
 | **G** | Midas Touch: convert offhand items into gold ingots (after obtaining the matching hex) |
-| **I** | All In: spend 4 gold blocks + 2 diamond blocks to gamble for a random gold hex (after obtaining the matching hex) |
+| **I** | All In: spend 6 gold blocks to gamble for a random gold or prismatic hex (after obtaining the matching hex) |
+| **U** | Demon Pact: open the player-model sacrifice screen to sacrifice your eyes, legs, hands or heart (after obtaining the matching hex) |
 
 | Command | Permission | Description |
 |---|---|---|
@@ -111,7 +112,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Tribute to Love | `love_tribute` | Teleport to the nearest shipwreck. |
 | Nether Start | `nether_start` | Teleport to the Nether; `/tp`, `/bp` and `/bingo tp` stay locked until you return alive to the match world (overworld or resource world). Dying sends you back to the Nether. |
 | Ancient Ruins | `ancient_ruins` | Randomly spawn 4-15 suspicious gravel or suspicious sand near you. |
-| Sheep Sheep Sheep | `sheep_wool` | Killing a sheep additionally drops 2 wool of random colors. |
+| Sheep Sheep Sheep | `sheep_wool` | Killing a sheep has a 50% chance to drop random items. |
 | Portable Workbench | `portable_bench` | Gain "Portable Workbench": right-click to open a 3x3 crafting grid without placing a crafting table. |
 | Growth Spray | `bone_meal_spray` | Every 10 seconds, sprinkles bone meal on crops and plants within a 9 block radius, randomly growing up to 12 of them. |
 | Village Hero | `village_hero` | Gain Hero of the Village I permanently. |
@@ -139,7 +140,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Omen Compatible | `bad_omen` | Gain one level of Bad Omen every 30 seconds, up to level III. |
 | Brother, You Smell Great | `sniffer_egg` | Gain a sniffer egg; place it on moss to hatch it. |
 
-### Gold (56)
+### Gold (57)
 
 | Name | id | Effect |
 |---|---|---|
@@ -199,8 +200,9 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Fisherman | `fisherman` | Gain a fishing rod enchanted with Luck of the Sea X; fishing reels in anything except fish (same random item pool as Minion Master). |
 | It's Over! | `ended` | Killing the Ender Dragon immediately ends the current game with the killer's team winning; but in the End your team loses invulnerability — enderman, dragon and fall damage all apply normally (the Overworld and Nether are unaffected). |
 | The World! | `the_world` | Gain the "The World" time-stop skill; right-click to stop time for 8 seconds so only you can move. Cooldown: 3 minutes. |
+| Demon Pact | `demon_pact` | Press U to open a player-model sacrifice screen and choose to sacrifice your eyes, legs, hands or heart (multiple sacrifices allowed). Each sacrifice grants a random prismatic hex; sacrificing all four has a 75% chance to unlock a random Bingo task. Eyes: 1 min Nausea + 3 min Blindness + infinite Darkness (milk cannot remove it); Legs: permanent Slowness III, cannot jump, doubled gravity; Hands: permanent Mining Fatigue I, block and entity interaction ranges halved; Heart: permanently lose 10 max health, but you can take damage and lose health. |
 
-### Prismatic (41)
+### Prismatic (40)
 
 | Name | id | Effect |
 |---|---|---|
@@ -230,9 +232,8 @@ ReBongo: https://github.com/Big-Jls/rebongo
 | Dimensional Banish | `nether_banish` | Banish one player from each enemy team to a random place in the Nether for 1 minute. Cooldown: 8 minutes. |
 | Corrupt Backpacks | `corrupt_inventory` | Gain 'Corrupt Backpacks': right-click to turn 5-10 items of one random player in every other team into rotten flesh. Cooldown 8 minutes. |
 | Kleptomania | `steal_omen` | Hitting the same creature twice within 4 seconds (each hit above 6 damage) randomly steals: a splash potion (random effect, level and duration) plus 1-64 gold blocks, one item from a random other-team player (15%), or 2-5 random items from the same pool as Pet Master (70%). 30s cooldown per creature. |
-| All In | `all_in` | Press I: spend 4 gold blocks + 2 diamond blocks for a 50% chance to gain a random gold hex; otherwise you randomly lose a hex you own. |
+| All In | `all_in` | Press I: spend 6 gold blocks for a 50% chance to gain a random gold or prismatic hex; otherwise you randomly lose a hex you own (All In itself can never be lost). |
 | Black Market | `black_market` | The next time you open a villager trade screen, that villager reaches max level and you gain Hero of the Village II permanently. |
-| Demon Pact | `demon_pact` | Permanently lose 10 max health, but you can take damage; gain a full set of randomly enchanted iron armor and immediately complete the highest-weight Bingo task. |
 | Mind Control | `mind_control` | Gain 'Mind Control': right-click to control one enemy for 15 seconds — you stand still and steer the target's movement with WASD. Cooldown 5 minutes. |
 | Objective Deny | `objective_deny` | Gain 'Objective Deny': right-click to open the current Bingo card and click a task; no team can complete it for 30 seconds. Cooldown 6 minutes. |
 | X-Ray | `xray` | Gain 'Ore Vision': right-click for 1 minute of ore x-ray, with ores glowing in their own colors (redstone red, lapis blue, diamond aqua, emerald green, gold yellow, copper orange...). Cooldown 5 minutes. |
@@ -259,7 +260,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
 
 ```powershell
-.\build.ps1 -Version 26.3-1.3.0 `
+.\build.ps1 -Version 26.3-1.3.1 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `

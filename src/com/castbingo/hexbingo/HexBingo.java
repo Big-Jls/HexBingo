@@ -11,6 +11,9 @@ import com.castbingo.hexbingo.client.HexDragonHud;
 import com.castbingo.hexbingo.client.HexDragonScreen;
 import com.castbingo.hexbingo.client.HexKeys;
 import com.castbingo.hexbingo.client.HexSealOverlay;
+import com.castbingo.hexbingo.network.HexDemonPactOpenPayload;
+import com.castbingo.hexbingo.network.HexDemonPactSacrificePayload;
+import com.castbingo.hexbingo.network.HexDemonPactStatePayload;
 import com.castbingo.hexbingo.network.HexDiceRollPayload;
 import com.castbingo.hexbingo.network.HexDragonGrowthPayload;
 import com.castbingo.hexbingo.network.HexDragonInputPayload;
@@ -179,6 +182,17 @@ public final class HexBingo {
             if (var1x.player() instanceof ServerPlayer var2) {
                HexManager.denyTaskPick(var2, var0.index());
             }
-         }));
+         }))
+         .playToServer(HexDemonPactOpenPayload.TYPE, HexDemonPactOpenPayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {
+            if (var1x.player() instanceof ServerPlayer var2) {
+               HexEffects.openDemonPact(var2);
+            }
+         }))
+         .playToServer(HexDemonPactSacrificePayload.TYPE, HexDemonPactSacrificePayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> {
+            if (var1x.player() instanceof ServerPlayer var2) {
+               HexEffects.sacrificeDemonPactPart(var2, var0.part());
+            }
+         }))
+         .playToClient(HexDemonPactStatePayload.TYPE, HexDemonPactStatePayload.STREAM_CODEC, (var0, var1x) -> var1x.enqueueWork(() -> HexClient.openDemonPact(var0.parts())));
    }
 }
