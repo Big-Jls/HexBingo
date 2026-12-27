@@ -9,13 +9,13 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.noeppi_noeppi.mods.bongo.Bingo;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class HexCommands {
@@ -38,7 +38,7 @@ public final class HexCommands {
                                           }
                                        )
                                  ))
-                              .then(Commands.literal("hexes").requires(var0x -> var0x.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).executes(var0x -> {
+                              .then(Commands.literal("hexes").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(var0x -> {
                                  requireRunning(var0x.getSource());
                                  ServerPlayer var1 = ((CommandSourceStack)var0x.getSource()).getPlayerOrException();
                                  if (HexManager.openSelfPick(var1) <= 0) {

@@ -1,4 +1,4 @@
-﻿# Bingo: Hex Mayhem — Unofficial Bingo Hex Add-on
+# Bingo: Hex Mayhem — Unofficial Bingo Hex Add-on
 
 > 中文: [README.md](README.md)
 
@@ -13,12 +13,12 @@
 
 ## What is this
 
-An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 port of Bongo) that adds **154 hex augments**: 57 silver / 57 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
+An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.4.1 port of Bongo) that adds **154 hex augments**: 57 silver / 57 gold / 40 prismatic. It includes a pick-one-of-three screen, skill items, passive effects, and both task-based and combat-based augments.
 
 ## Gameplay
 
 - During a match you are offered three hexes and pick one; it takes effect immediately.
-- **BingoWorld compatible (26.3-1.2.3+).** Hex teleports, structure/biome lookups
+- **BingoWorld compatible (26.4-1.0.0-beta+).** Hex teleports, structure/biome lookups
   and maps follow the level chosen for the match, so they use the resource world
   (`bingo_world:bingo_world`) instead of the real overworld when BingoWorld is installed.
 - Three-choice offers and refreshes exclude hexes already owned by a teammate and the three candidates already offered to a teammate (even before they pick). Direct grants (Ascension, Chaos Shift, Pandora, free pick, Mirror Hex) may duplicate a teammate's hex.
@@ -37,21 +37,20 @@ An add-on for [ReBongo](https://github.com/Big-Jls/rebongo) (the NeoForge 26.3 p
 
 | Dependency | Version |
 |---|---|
-| Minecraft | 26.3 |
-| NeoForge | 26.3.0.118 or newer |
+| Minecraft | 26.4.1 |
+| NeoForge | 26.4.1.3-beta or newer |
 | Java | 25 |
-| ReBongo (`modId = bongo`) | 26.3-1.0.0-port.1 or newer |
-| LibX | 26.3-9.0.0 (official release) |
+| ReBongo (`modId = bongo`) | 26.4-1.0.0-port.1 or newer |
+
+LibX is no longer required since 26.4.
 
 ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Installation
 
-1. Install NeoForge 26.3.0.118+ and official LibX 26.3-9.0.0.
-2. Install ReBongo (`ReBongo-26.3-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.3-1.3.1.jar` into the client and server `mods` folders.
-
-> Latest beta: <https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.0> (26.3 is still beta and not merged into `main`)
+1. Install NeoForge 26.4.1.3-beta+ (Minecraft 26.4.1); LibX is no longer required since 26.4.
+2. Install ReBongo (`ReBongo-26.4-1.0.0-port.1.jar`, `modId` is `bongo`).
+3. Put `HexBingo-26.4-1.0.0.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 
@@ -257,29 +256,28 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 ## Building
 
-Requires JDK 25, a NeoForge 26.3.0.118 installation, official LibX and a built ReBongo jar:
+Requires JDK 25, a NeoForge 26.4.1.3-beta installation and a built ReBongo jar (LibX is no longer required since 26.4):
 
 ```powershell
-.\build.ps1 -Version 26.3-1.3.1 `
+.\build.ps1 -Version 26.4-1.0.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
-  -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
-  -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
-  -BongoJar ".\..\rebongo\dist\ReBongo-26.3-1.0.0-port.1.jar"
+  -NeoForgeVersion "26.4.1" -NeoForgeFullVersion "26.4.1.3-beta" `
+  -BongoJar ".\..\rebongo\dist\ReBongo-26.4-1.0.0-port.1.jar"
 ```
 
 Output: `dist/HexBingo-<version>.jar`.
 
 ## Version rules
 
-- Bug fixes: increment the third number (`26.3-1.0.0`, `26.3-1.0.1`, ...)
-- New hexes: increment the second number (`26.3-1.2.0`)
-- The prefix (e.g. `26.3`) follows the Minecraft / NeoForge / ReBongo line and is not bumped on its own
+- Bug fixes: increment the third number (`26.4-1.0.0`, `26.4-1.0.1`, ...)
+- New hexes: increment the second number (`26.4-1.2.0`)
+- The prefix (e.g. `26.4`) follows the Minecraft / NeoForge / ReBongo line and is not bumped on its own
 
 ## License and credits
 
 - This mod: **Big_Jls** design and implementation, **DeepSeek-v4.1-Flash-1017** coding assistance, Apache License 2.0.
 - Dependency **Bongo**: **noeppi_noeppi**, Apache License 2.0.
-- Dependency **LibX**: **ModdingX (MelanX, noeppi_noeppi)**, Apache License 2.0.
+- LibX is no longer a dependency since 26.4; older releases (26.2 / 26.3) required **LibX**: **ModdingX (MelanX, noeppi_noeppi)**, Apache License 2.0.
 
 This is an unofficial add-on. It does not use upstream icons and does not imply any official relationship (Apache License 2.0, section 6, does not grant trademark rights).
 

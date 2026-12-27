@@ -21,9 +21,9 @@ public class HexDragonScreen extends AbstractContainerScreen<HexDragonMenu> {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void extractRenderState(GuiGraphicsExtractor var1) {
       this.drawBackground(var1);
-      super.extractRenderState(var1, var2, var3, var4);
+      super.extractRenderState(var1);
    }
 
    private void drawBackground(GuiGraphicsExtractor var1) {

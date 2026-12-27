@@ -44,7 +44,10 @@ public class HexSelectScreen extends Screen {
       return false;
    }
 
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   @Override
+   public void extractRenderState(GuiGraphicsExtractor var1) {
+      int var2 = var1.mouseX();
+      int var3 = var1.mouseY();
       var1.fill(0, 0, this.width, this.height, -535818216);
       int var5 = this.cardY();
       int var6 = Math.max(6, var5 - 36);

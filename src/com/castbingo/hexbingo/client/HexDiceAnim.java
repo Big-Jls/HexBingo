@@ -8,7 +8,7 @@ package com.castbingo.hexbingo.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent.Post;
+import net.neoforged.neoforge.client.event.RenderHudEvent.Post;
 
 /** 掷骰动画：屏幕中央播放旋转的三角骰子（自绘贴图），动画结束后服务端才揭晓结果。 */
 public final class HexDiceAnim {

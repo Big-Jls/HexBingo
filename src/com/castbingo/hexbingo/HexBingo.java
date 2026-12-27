@@ -6,6 +6,7 @@
 package com.castbingo.hexbingo;
 
 import com.castbingo.hexbingo.client.HexClient;
+import com.castbingo.hexbingo.client.HexClientRegistrations;
 import com.castbingo.hexbingo.client.HexDiceAnim;
 import com.castbingo.hexbingo.client.HexDragonHud;
 import com.castbingo.hexbingo.client.HexDragonScreen;
@@ -47,8 +48,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
@@ -77,7 +77,7 @@ public final class HexBingo {
       if (FMLEnvironment.getDist() == Dist.CLIENT) {
          var2.addListener(HexKeys::register);
          var2.addListener(this::registerGuiLayers);
-         var2.addListener(this::registerMenuScreens);
+         HexClientRegistrations.register(var2);
          NeoForge.EVENT_BUS.addListener(HexKeys::clientTick);
          NeoForge.EVENT_BUS.addListener(HexDiceAnim::render);
          NeoForge.EVENT_BUS.addListener(HexClient::dragonTick);
@@ -86,7 +86,7 @@ public final class HexBingo {
    }
 
    @OnlyIn(Dist.CLIENT)
-   private void registerGuiLayers(RegisterGuiLayersEvent var1) {
+   private void registerGuiLayers(RegisterHudLayersEvent var1) {
       // 注册在 bongo 卡面之上：封印格子的屏障图标盖在任务图标上
       var1.registerAbove(
          Identifier.fromNamespaceAndPath("bongo", "bongo"),
@@ -95,12 +95,6 @@ public final class HexBingo {
       );
       // 幼龙成长条画在所有界面之上，避免被 boss 血条或聊天挡住
       var1.registerAboveAll(Identifier.fromNamespaceAndPath("hexbingo", "hex_dragon_growth"), HexDragonHud.INSTANCE);
-   }
-
-   @OnlyIn(Dist.CLIENT)
-   private void registerMenuScreens(RegisterMenuScreensEvent var1) {
-      // 自定义菜单类型必须注册界面构造器，否则原版 handleOpenScreen 找不到界面，既不建 containerMenu 也不开界面
-      var1.register(HexMenus.DRAGON.get(), HexDragonScreen::new);
    }
 
    private void registerPayloads(RegisterPayloadHandlersEvent var1) {

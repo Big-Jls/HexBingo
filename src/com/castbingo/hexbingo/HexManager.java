@@ -35,6 +35,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
@@ -122,8 +123,18 @@ public final class HexManager {
       }
    }
 
+   // 26.4 移除了 DyeColor#getTextureDiffuseColor()，沿用原版 1.21 的 16 色贴图漫反射颜色表（按 getId 排序）
+   private static final int[] DYE_TEXTURE_COLORS = new int[]{
+      16383998, 16351261, 13061821, 3847130, 16701501, 8439583, 15961002, 4673362,
+      10329495, 1481884, 8991416, 3949738, 8606770, 6192150, 11546150, 1908001
+   };
+
+   private static int dyeTextureColor(DyeColor var0) {
+      return DYE_TEXTURE_COLORS[var0.getId()];
+   }
+
    public static void onCommand(CommandEvent var0) {
-      String var1 = var0.getParseResults().getReader().getString().trim();
+      String var1 = var0.getParseResults().commandString().trim();
 
       while (var1.startsWith("/")) {
          var1 = var1.substring(1).trim();
@@ -131,7 +142,7 @@ public final class HexManager {
 
       String[] var2 = var1.split("\\s+");
       if (var2.length >= 1) {
-         CommandSourceStack var3 = (CommandSourceStack)var0.getParseResults().getContext().getSource();
+         CommandSourceStack var3 = var0.getExecutionContext();
          if (var3.getEntity() instanceof ServerPlayer var4) {
             String var15 = var2[0].toLowerCase(Locale.ROOT);
             boolean var6 = var15.equals("tp") || var15.equals("bp");
@@ -194,8 +205,9 @@ public final class HexManager {
                   if (isBingoTp(var2)) {
                      try {
                         net.minecraft.commands.arguments.selector.EntitySelector var21 = var0.getParseResults()
+                           .getParseResults()
                            .getContext()
-                           .build(var0.getParseResults().getReader().getString())
+                           .build(var0.getParseResults().commandString())
                            .getArgument("target", net.minecraft.commands.arguments.selector.EntitySelector.class);
                         ServerPlayer var22 = var21.findSinglePlayer(var3);
                         if (HexEffects.isEndExiled(var22)) {
@@ -233,7 +245,7 @@ public final class HexManager {
       }
 
       if (var2.length >= 2 && var2[0].equalsIgnoreCase("bingo")) {
-         MinecraftServer var13 = ((CommandSourceStack)var0.getParseResults().getContext().getSource()).getServer();
+         MinecraftServer var13 = var0.getExecutionContext().getServer();
          if (var13 != null) {
             String var14 = var2[1].toLowerCase(Locale.ROOT);
             if (var14.equals("create")) {
@@ -805,7 +817,7 @@ public final class HexManager {
             }
 
             if (!var7.isEmpty()) {
-               var3.add(new HexRosterPayload.TeamEntry(var6.getName(), var6.color.getTextureDiffuseColor(), List.copyOf(var7)));
+               var3.add(new HexRosterPayload.TeamEntry(var6.getName(), dyeTextureColor(var6.color), List.copyOf(var7)));
             }
          }
       }

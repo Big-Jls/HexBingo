@@ -38,7 +38,7 @@ public class HexDragonMenu extends AbstractContainerMenu {
          this.container.setItem(0, var3.copy());
       }
 
-      this.addSlot(new Slot(this.container, 0, 80, 35) {
+      this.addSlot(new Slot(this.container, 0, 80, 35, Slot.Section.CONTAINER) {
          @Override
          public boolean mayPlace(ItemStack var0) {
             return var0.is(Items.SADDLE);
@@ -52,12 +52,12 @@ public class HexDragonMenu extends AbstractContainerMenu {
 
       for (int var4 = 0; var4 < 3; var4++) {
          for (int var5 = 0; var5 < 9; var5++) {
-            this.addSlot(new Slot(var1, var5 + var4 * 9 + 9, 8 + 18 * var5, 84 + 18 * var4));
+            this.addSlot(new Slot(var1, var5 + var4 * 9 + 9, 8 + 18 * var5, 84 + 18 * var4, Slot.Section.INVENTORY));
          }
       }
 
       for (int var6 = 0; var6 < 9; var6++) {
-         this.addSlot(new Slot(var1, var6, 8 + 18 * var6, 142));
+         this.addSlot(new Slot(var1, var6, 8 + 18 * var6, 142, Slot.Section.HOTBAR));
       }
    }
 

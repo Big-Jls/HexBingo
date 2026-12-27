@@ -1,4 +1,13 @@
-﻿# Changelog
+# Changelog
+
+## 26.4-1.0.0 — 2026-12-27
+
+### Port
+
+- Upgraded to **Minecraft 26.4.1 / NeoForge 26.4.1.3-beta** (FancyModLoader 13, JDK 25).
+- **LibX dependency removed** (ReBongo 26.4 dropped LibX; HexBingo has no direct LibX usage).
+- 26.4 API migration: HUD layers (`HudLayer` / `RegisterHudLayersEvent` / `VanillaHudLayers`), `GuiPipeline.TEXTURED`, client menu-screen registration via `DependentDeferredRegister.createMenuScreens` (in a client-only class so the dedicated server never loads client registries), screens use `extractRenderState(GuiGraphicsExtractor)` with `GuiGraphicsExtractor#mouseX/mouseY`, `Slot.Section` for slots, `StructureStart#getPieces()`, `CommandEvent#getExecutionContext()` / `ParseBox.Result#commandString()`, command results via `CommandResultCallback` + `performPrefixedCommand`, permissions via `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`, `DyeColor` texture color table, `SoundEvents.GRAVEL.breakSound()`, `Math.min/max` instead of `Mth.clamp`, `EntityPortraitWidget.extractEntityInInventoryFollowsMouse`.
+- Verified on a dedicated 26.4.1 server with ReBongo 26.4, BingoLobby 26.4 and BingoWorld 26.4: 154 hex augments loaded, 43 enchantment tasks injected into `bongo:normal` and `bongo:hard`, all task sets and settings (including `bongo:mayhem`) create games with 25 tasks, `/bingo hex*` commands registered.
 
 ## 26.3-1.3.1 — 2026-12-18
 

@@ -42,6 +42,7 @@ import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -3521,14 +3522,7 @@ public final class HexEffects {
 
             BlockPos var16 = new BlockPos(var10, var12, var11);
             CommandSourceStack var14 = var3.createCommandSourceStack().withLevel(var2).withPosition(Vec3.atCenterOf(var16)).withSuppressedOutput();
-            int var15;
-            try {
-               var15 = var3.getCommands()
-                  .getDispatcher()
-                  .execute("place structure minecraft:pillager_outpost " + var10 + " " + var12 + " " + var11, var14);
-            } catch (CommandSyntaxException var17) {
-               var15 = 0;
-            }
+            int var15 = executeCommand(var3, var14, "place structure minecraft:pillager_outpost " + var10 + " " + var12 + " " + var11);
 
             if (var15 > 0) {
                return var16;
@@ -3805,12 +3799,22 @@ public final class HexEffects {
 
    private static int runCommand(MinecraftServer var0, ServerLevel var1, BlockPos var2, String var3) {
       CommandSourceStack var4 = var0.createCommandSourceStack().withLevel(var1).withPosition(Vec3.atCenterOf(var2)).withSuppressedOutput();
+      return executeCommand(var0, var4, var3);
+   }
 
-      try {
-         return var0.getCommands().getDispatcher().execute(var3, var4);
-      } catch (CommandSyntaxException var6) {
-         return 0;
-      }
+   /** 26.4：Commands 不再暴露 getDispatcher()，通过 CommandResultCallback 获取命令返回值。 */
+   private static int executeCommand(MinecraftServer var0, CommandSourceStack var1, String var2) {
+      int[] var3 = new int[]{0};
+      CommandSourceStack var4 = var1.withCallback(new CommandResultCallback() {
+         @Override
+         public void onResult(boolean var1x, int var2x) {
+            if (var1x) {
+               var3[0] = var2x;
+            }
+         }
+      });
+      var0.getCommands().performPrefixedCommand(var4, var2);
+      return var3[0];
    }
 
    // 深暗兜底：在 500 格外地下挖一间深板岩洞穴，改成 deep_dark 并铺幽匿块
@@ -4879,7 +4883,7 @@ public final class HexEffects {
             ChunkAccess var9 = var0.getChunk((var1.getX() >> 4) + var7, (var1.getZ() >> 4) + var8, ChunkStatus.STRUCTURE_STARTS);
 
             for (StructureStart var11 : var9.getAllStarts().values()) {
-               if (var11.isValid() && var6.contains(var5.wrapAsHolder(var11.getStructure()))) {
+               if (!var11.getPieces().isEmpty() && var6.contains(var5.wrapAsHolder(var11.getStructure()))) {
                   BoundingBox var12 = var11.getBoundingBox();
                   BlockPos var13 = var12.getCenter();
                   double var14 = var13.distSqr(var1);
@@ -5022,13 +5026,7 @@ public final class HexEffects {
             BlockPos var16 = new BlockPos(var10, var15, var11);
             String var17 = var13 ? "minecraft:shipwreck" : "minecraft:shipwreck_beached";
             CommandSourceStack var18 = var3.createCommandSourceStack().withLevel(var2).withPosition(Vec3.atCenterOf(var16)).withSuppressedOutput();
-
-            int var19;
-            try {
-               var19 = var3.getCommands().getDispatcher().execute("place structure " + var17 + " " + var10 + " " + var15 + " " + var11, var18);
-            } catch (CommandSyntaxException var20) {
-               var19 = 0;
-            }
+            int var19 = executeCommand(var3, var18, "place structure " + var17 + " " + var10 + " " + var15 + " " + var11);
 
             if (var19 > 0) {
                return var16;
@@ -5209,15 +5207,7 @@ public final class HexEffects {
          int var11 = -40;
          BlockPos var12 = new BlockPos(var8, var11, var9);
          CommandSourceStack var13 = var3.createCommandSourceStack().withLevel(var2).withPosition(Vec3.atCenterOf(var12)).withSuppressedOutput();
-         int var14;
-
-         try {
-            var14 = var3.getCommands()
-               .getDispatcher()
-               .execute("place structure minecraft:trial_chambers " + var8 + " " + var11 + " " + var9, var13);
-         } catch (CommandSyntaxException var17) {
-            var14 = 0;
-         }
+         int var14 = executeCommand(var3, var13, "place structure minecraft:trial_chambers " + var8 + " " + var11 + " " + var9);
 
          if (var14 > 0) {
             return var12;
@@ -5247,14 +5237,7 @@ public final class HexEffects {
             BlockPos var12 = new BlockPos(var9, var11, var10);
             String var13 = structureForBiome(var1, var3, var12);
             CommandSourceStack var14 = var4.createCommandSourceStack().withLevel(var3).withPosition(Vec3.atCenterOf(var12)).withSuppressedOutput();
-            int var15;
-            try {
-               var15 = var4.getCommands()
-                  .getDispatcher()
-                  .execute("place structure " + var13 + " " + var9 + " " + var11 + " " + var10, var14);
-            } catch (CommandSyntaxException var18) {
-               var15 = 0;
-            }
+            int var15 = executeCommand(var4, var14, "place structure " + var13 + " " + var9 + " " + var11 + " " + var10);
 
             if (var15 > 0) {
                return var12;
@@ -9139,12 +9122,12 @@ public final class HexEffects {
 
    /** 被维度放逐且身处下界时，禁止自己发起传送命令；被别人传送仍然允许。 */
    public static void onCommand(CommandEvent var0) {
-      ServerPlayer var1 = var0.getParseResults().getContext().getSource().getPlayer();
+      ServerPlayer var1 = var0.getExecutionContext().getPlayer();
       if (var1 == null || !isBanishBlocked(var1)) {
          return;
       }
 
-      String var2 = var0.getParseResults().getReader().getString();
+      String var2 = var0.getParseResults().commandString();
       if (isTeleportCommand(var2)) {
          var0.setCanceled(true);
          var1.sendSystemMessage(Component.translatable("hexbingo.msg.banish_no_tp").withStyle(ChatFormatting.RED));
@@ -10033,7 +10016,7 @@ public final class HexEffects {
 
    /** 按成长进度调整幼龙体型（0.5 → 2.0）与飞行速度上限。 */
    private static void applyDragonScale(Phantom var0, int var1) {
-      float var2 = Mth.clamp((float)var1 / (float)DRAGON_GROWTH_TICKS, 0.0F, 1.0F);
+      float var2 = Math.max(0.0F, Math.min(1.0F, (float)var1 / (float)DRAGON_GROWTH_TICKS));
       AttributeInstance var3 = var0.getAttribute(Attributes.SCALE);
       if (var3 != null) {
          var3.setBaseValue(0.5F + var2 * 1.5F);
@@ -10085,7 +10068,7 @@ public final class HexEffects {
 
    /** 把成长进度同步给客户端 HUD；长成后 adult=true，客户端隐藏成长条。 */
    private static void syncDragonGrowth(ServerPlayer var0, int var1) {
-      float var2 = Mth.clamp((float)var1 / (float)DRAGON_GROWTH_TICKS, 0.0F, 1.0F);
+      float var2 = Math.max(0.0F, Math.min(1.0F, (float)var1 / (float)DRAGON_GROWTH_TICKS));
       PacketDistributor.sendToPlayer(var0, new HexDragonGrowthPayload(var2, var1 >= DRAGON_GROWTH_TICKS), new CustomPacketPayload[0]);
    }
 
@@ -12087,9 +12070,9 @@ public final class HexEffects {
                   var2.level.sendParticles(
                      ParticleTypes.POOF, var3.getX() + 0.5, var3.getY() + 0.5, var3.getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.0
                   );
-                  var2.level.playSound(
-                     null, var3.getX(), var3.getY(), var3.getZ(), SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 0.5F, 0.6F
-                  );
+                  SoundEvents.GRAVEL.breakSound().ifPresent(var5 -> var2.level.playSound(
+                     null, var3.getX(), var3.getY(), var3.getZ(), var5, SoundSource.BLOCKS, 0.5F, 0.6F
+                  ));
                }
             }
          }

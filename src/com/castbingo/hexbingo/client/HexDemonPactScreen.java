@@ -11,7 +11,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -57,7 +57,9 @@ public class HexDemonPactScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
+   public void extractRenderState(GuiGraphicsExtractor var1) {
+      int var2 = var1.mouseX();
+      int var3 = var1.mouseY();
       var1.fill(0, 0, this.width, this.height, -535818216);
       this.drawPanel(var1);
       this.drawModel(var1, var2, var3);
@@ -83,8 +85,8 @@ public class HexDemonPactScreen extends Screen {
       if (this.minecraft != null && this.minecraft.player != null) {
          int var4 = this.modelX();
          int var5 = this.modelY();
-         InventoryScreen.extractEntityInInventoryFollowsMouse(
-            var1, var4, var5, var4 + MODEL_W, var5 + MODEL_H, 55, 0.0625F, (float)var2, (float)var3, this.minecraft.player
+         EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+            var1, var4, var5, var4 + MODEL_W, var5 + MODEL_H, 55.0F, 0.0625F, this.minecraft.player
          );
       }
    }

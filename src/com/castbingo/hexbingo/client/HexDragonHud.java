@@ -5,14 +5,13 @@
  */
 package com.castbingo.hexbingo.client;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 
 /** 驯龙高手：屏幕下方的幼龙成长进度条。 */
-public final class HexDragonHud implements GuiLayer {
+public final class HexDragonHud implements HudLayer {
    public static final HexDragonHud INSTANCE = new HexDragonHud();
    private static final int BAR_WIDTH = 120;
    private static final int BAR_HEIGHT = 6;
@@ -21,7 +20,7 @@ public final class HexDragonHud implements GuiLayer {
    }
 
    @Override
-   public void render(GuiGraphicsExtractor var0, DeltaTracker var1) {
+   public void render(GuiGraphicsExtractor var0) {
       float var2 = HexClient.dragonGrowth();
       if (var2 < 0.0F) {
          return;

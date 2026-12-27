@@ -1,4 +1,4 @@
-﻿# Bingo: Hex Mayhem — 非官方 Bingo 海克斯附属
+# Bingo: Hex Mayhem — 非官方 Bingo 海克斯附属
 
 > English: [README.en.md](README.en.md)
 
@@ -13,12 +13,12 @@
 
 ## 简介
 
-为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.3 移植版）增加 **154 个海克斯强化**：57 银色 / 57 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
+为 [ReBongo](https://github.com/Big-Jls/rebongo)（Bongo 的 NeoForge 26.4.1 移植版）增加 **154 个海克斯强化**：57 银色 / 57 金色 / 40 彩色。包含三选一选择界面、技能物品、被动效果，以及任务类与战斗类强化。
 
 ## 玩法
 
 - 对局中会发放海克斯三选一，选择后立即生效。
-- **兼容 BingoWorld（26.3-1.2.3+）**：传送、结构/群系定位与地图都跟随本局选择的对局世界，安装 BingoWorld 时使用资源世界（`bingo_world:bingo_world`），不会传送到真正的主世界。
+- **兼容 BingoWorld（26.4-1.0.0-beta+）**：传送、结构/群系定位与地图都跟随本局选择的对局世界，安装 BingoWorld 时使用资源世界（`bingo_world:bingo_world`），不会传送到真正的主世界。
 - 三选一候选与刷新会排除队友已拥有、以及已被队友抽到但尚未选择的 3 个候选；质变、质变混沌、潘多拉、自由选择、镜像复制等直接获取允许重复。
 - 默认节奏（可在 `config/hexbingo-local.toml` 调整）：
   - 第 1 个：完成第一个任务时（可改为完成第一条 Bingo 线时）
@@ -35,21 +35,21 @@
 
 | 依赖 | 版本 |
 |---|---|
-| Minecraft | 26.3 |
-| NeoForge | 26.3.0.118 或更高 |
+| Minecraft | 26.4.1 |
+| NeoForge | 26.4.1.3-beta 或更高 |
 | Java | 25 |
-| ReBongo（`modId = bongo`） | 26.3-1.0.0-port.1 或更高 |
-| LibX | 26.3-9.0.0（官方版） |
+| ReBongo（`modId = bongo`） | 26.4-1.0.0-port.1 或更高 |
+
+26.4 起不再需要 LibX。
 
 ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 安装
 
-1. 安装 NeoForge 26.3.0.118+ 与官方 LibX 26.3-9.0.0。
-2. 安装 ReBongo（`ReBongo-26.3-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.3-1.3.1.jar` 放入客户端与服务端的 `mods`。
+1. 安装 NeoForge 26.4.1.3-beta+（Minecraft 26.4.1）；26.4 起不再需要 LibX。
+2. 安装 ReBongo（`ReBongo-26.4-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
+3. 把 `HexBingo-26.4-1.0.0.jar` 放入客户端与服务端的 `mods`。
 
-> 最新 Beta 下载：<https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.0>（26.3 仍为 Beta，未合并到 `main`）
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -258,29 +258,28 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 构建
 
-需要 JDK 25、NeoForge 26.3.0.118 安装、官方 LibX 与已构建的 ReBongo jar：
+需要 JDK 25、NeoForge 26.4.1.3-beta 安装与已构建的 ReBongo jar（26.4 起不再需要 LibX）：
 
 ```powershell
-.\build.ps1 -Version 26.3-1.3.1 `
+.\build.ps1 -Version 26.4-1.0.0 `
   -MinecraftDir "D:\minecraft\.minecraft" `
-  -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
-  -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
-  -BongoJar ".\..\rebongo\dist\ReBongo-26.3-1.0.0-port.1.jar"
+  -NeoForgeVersion "26.4.1" -NeoForgeFullVersion "26.4.1.3-beta" `
+  -BongoJar ".\..\rebongo\dist\ReBongo-26.4-1.0.0-port.1.jar"
 ```
 
 产物：`dist/HexBingo-<version>.jar`。
 
 ## 版本规则
 
-- 修 bug：第三级 +1（`26.3-1.0.0`、`26.3-1.0.1`…）
-- 新增海克斯：第二级 +1（`26.3-1.2.0`）
-- 前缀（如 `26.3`）对应 Minecraft / NeoForge / ReBongo 版本线，不单独递增
+- 修 bug：第三级 +1（`26.4-1.0.0`、`26.4-1.0.1`…）
+- 新增海克斯：第二级 +1（`26.4-1.2.0`）
+- 前缀（如 `26.4`）对应 Minecraft / NeoForge / ReBongo 版本线，不单独递增
 
 ## 许可与致谢
 
 - 本模组：**Big_Jls** 设计与实现，**DeepSeek-v4.1-Flash-1017** 编码协助，Apache License 2.0。
 - 依赖 **Bongo**：**noeppi_noeppi**，Apache License 2.0。
-- 依赖 **LibX**：**ModdingX（MelanX、noeppi_noeppi）**，Apache License 2.0。
+- 26.4 起不再依赖 LibX；历史版本（26.2 / 26.3）曾依赖 **LibX**：**ModdingX（MelanX、noeppi_noeppi）**，Apache License 2.0。
 
 本项目为非官方附属，未使用上游图标，也不暗示任何官方关系（Apache License 2.0 第 6 条不授予商标权）。
 
@@ -296,6 +295,12 @@ ReBongo：https://github.com/Big-Jls/rebongo
 感谢以下小伙伴对本模组的测试支持（排名不分先后）：summerH8、FoxTwoSour、Crawling_Fish、HikaQ 等。
 
 ## 更新日志
+
+### 26.4-1.0.0 移植
+
+- 移植到 Minecraft 26.4.1 / NeoForge 26.4.1.3-beta；不再依赖 LibX。
+- 适配 26.4 接口：HudLayer / RegisterHudLayersEvent、GuiPipeline.TEXTURED、菜单界面改由客户端注册表注册、SerializableArgument 权限与建议提供器、Screen#extractRenderState(GuiGraphicsExtractor)、Slot.Section、StructureStart#getPieces、CommandEvent#getExecutionContext / commandString、DyeColor 贴图色表、SoundEvents 方块音效集合。
+- 完整条目见 [CHANGES.md](CHANGES.md)。
 
 ### 26.3-1.3.1 修复
 
