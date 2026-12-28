@@ -12,6 +12,7 @@
 ### Follow-up (2026-12-28, no version bump)
 
 - **Enchantment task injection removed.** ReBongo 26.4 now provides the `bongo.enchantment` task type itself (`TaskTypeEnchantment`) and ships the 43 enchantment tasks (re-weighted, `bongo:hard` only) directly; `EnchantTaskType`, `HexTaskMerge`, `data/hexbingo/bingo_tasks_extra/*` and the `bingo.task.enchantment.name` translation were removed from HexBingo. The periodic enchantment task check now lives in ReBongo; `HexEffects#clearTaskItems` uses ReBongo's `TaskTypeEnchantment.INSTANCE` when a hex clears an enchantment task slot.
+- **All In (`all_in`)**: removed the bound gold nugget reminder item that was handed to players. `giveAllInItem` (which gave the named `GOLD_NUGGET` "梭哈"), the periodic "re-give if missing" check and the `"梭哈"` entry in `BOUND_ITEM_NAMES` are gone; the hex is triggered purely by the I key (`castAllIn` only checks `hasHex("all_in")`), and players still receive the one-time chat hint (`hexbingo.msg.all_in_item`) when the hex is granted.
 
 ## 26.3-1.3.1 — 2026-12-18
 

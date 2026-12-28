@@ -300,7 +300,7 @@ public final class HexEffects {
    );
    private static final Map<UUID, Holder<MobEffect>> SONG_BUFFS = new HashMap<>();
    // 间谍：一次性使用标记由 HexGameData 持久化（跨重启保留）
-   private static final Set<String> BOUND_ITEM_NAMES = Set.of("转到我眩晕了", "ok回力镖", "玻璃大炮锁定槽", "中国人会飞·鞘翅", "中国人会飞·烟花", "和我一起困在这里", "精怪魔法", "冲冲冲", "随身工作台", "便携熔炉", "The World", "维度放逐", "对方不在服务区", "海神", "你摸不到", "混沌智", "目标封锁", "致盲", "蝙蝠形态", "精神控制", "矿物透视", "镜像复制", "空白格", "缩小术", "背包小偷", "腐蚀背包", "梭哈", "钓鱼佬", "潘是对的", "封印", "全是我的");
+   private static final Set<String> BOUND_ITEM_NAMES = Set.of("转到我眩晕了", "ok回力镖", "玻璃大炮锁定槽", "中国人会飞·鞘翅", "中国人会飞·烟花", "和我一起困在这里", "精怪魔法", "冲冲冲", "随身工作台", "便携熔炉", "The World", "维度放逐", "对方不在服务区", "海神", "你摸不到", "混沌智", "目标封锁", "致盲", "蝙蝠形态", "精神控制", "矿物透视", "镜像复制", "空白格", "缩小术", "背包小偷", "腐蚀背包", "钓鱼佬", "潘是对的", "封印", "全是我的");
    private static final Identifier WILDCARD_TEXTURE = Identifier.fromNamespaceAndPath("hexbingo", "textures/gui/wildcard.png");
    private static final String BLACK_MARKET_USED_TAG = "hexbingo_black_market_used";
    private static final Map<UUID, Long> DICE_NEXT = new HashMap<>();
@@ -1210,9 +1210,9 @@ public final class HexEffects {
          case "corrupt_inventory":
             giveCorruptItem(var0);
             break;
-         // 梭哈
+         // 梭哈：不再发放金粒物品，获得时仅聊天栏提示按 I 键使用
          case "all_in":
-            giveAllInItem(var0);
+            var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_item").withStyle(ChatFormatting.GOLD));
             break;
          // 黑市开张
          case "black_market":
@@ -6901,10 +6901,6 @@ public final class HexEffects {
          giveCorruptItem(var0);
       }
 
-      if (hasHex(var0, "all_in") && !hasNamedItem(var0, "梭哈")) {
-         giveAllInItem(var0);
-      }
-
       if (hasHex(var0, "bat_form") && !hasNamedItem(var0, "蝙蝠形态")) {
          giveBatItem(var0);
       }
@@ -10528,13 +10524,6 @@ public final class HexEffects {
    }
 
    // 梭哈：按 I 键消耗 6 个金块，赌一个随机金色或彩色海克斯，或失去 1 个已有海克斯
-   private static void giveAllInItem(ServerPlayer var0) {
-      if (!hasNamedItem(var0, "梭哈")) {
-         var0.addItem(questItem(Items.GOLD_NUGGET, "梭哈", "hexbingo.item.all_in.lore"));
-         var0.sendSystemMessage(Component.translatable("hexbingo.msg.all_in_item").withStyle(ChatFormatting.GOLD));
-      }
-   }
-
    public static boolean castAllIn(ServerPlayer var0) {
       if (!hasHex(var0, "all_in")) {
          return false;
