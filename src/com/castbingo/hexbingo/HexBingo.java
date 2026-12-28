@@ -38,7 +38,6 @@ import com.castbingo.hexbingo.network.HexSwordFlyTogglePayload;
 import com.castbingo.hexbingo.network.HexTaskListPayload;
 import com.castbingo.hexbingo.network.HexTaskPickPayload;
 import com.mojang.logging.LogUtils;
-import io.github.noeppi_noeppi.mods.bongo.task.TaskTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -62,7 +61,6 @@ public final class HexBingo {
       IEventBus var2 = var1.getEventBus();
       var1.registerConfig(Type.LOCAL, HexConfig.SPEC);
       HexRegistry.init();
-      TaskTypes.registerType(EnchantTaskType.INSTANCE);
       HexMenus.REGISTER.register(var2);
       var2.addListener(this::registerPayloads);
       NeoForge.EVENT_BUS.addListener(HexCommands::register);
@@ -70,9 +68,6 @@ public final class HexBingo {
       NeoForge.EVENT_BUS.addListener(HexManager::onServerTick);
       NeoForge.EVENT_BUS.addListener(HexManager::onPlayerJoin);
       NeoForge.EVENT_BUS.addListener(HexManager::onPlayerRespawn);
-      NeoForge.EVENT_BUS.addListener(HexTaskMerge::onServerStarted);
-      NeoForge.EVENT_BUS.addListener(HexTaskMerge::onServerTick);
-      NeoForge.EVENT_BUS.addListener(HexTaskMerge::onDatapackSync);
       NeoForge.EVENT_BUS.register(new HexEvents());
       if (FMLEnvironment.getDist() == Dist.CLIENT) {
          var2.addListener(HexKeys::register);

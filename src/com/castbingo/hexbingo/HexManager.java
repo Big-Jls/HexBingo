@@ -402,13 +402,6 @@ public final class HexManager {
                }
             }
          }
-
-         Bingo var9 = Bingo.get(var1.overworld());
-         if (var9.running()) {
-            for (ServerPlayer var5 : var1.getPlayerList().getPlayers()) {
-               var9.checkCompleted(EnchantTaskType.INSTANCE, var5, EnchantTaskType.DUMMY);
-            }
-         }
       }
    }
 

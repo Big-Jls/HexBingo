@@ -166,7 +166,6 @@
     "hexbingo.msg.friend_aura":  "Trapped With Friends: each nearby teammate grants +2% speed and Haste I.",
     "hexbingo.msg.common_wealth":  "Common Wealth: everyone's inventory items were pooled and redistributed.",
     "hexbingo.msg.chaos":  "Chaos Shift: gained \"%s\" and \"%s\".",
-    "bingo.task.enchantment.name":  "Enchantment",
     "hexbingo.msg.voyage_start":  "Star Voyage started: you were sent to Y=256 with a platform and a water bucket. You MUST land in water or you will die! Landing safely unlocks 1 random Bingo slot.",
     "hexbingo.msg.voyage_done":  "Star Voyage complete: you landed safely and unlocked 1 random Bingo slot.",
     "hexbingo.msg.voyage_fail":  "Star Voyage failed: you did not land in water and died!",

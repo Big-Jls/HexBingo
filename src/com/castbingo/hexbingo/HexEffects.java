@@ -17,6 +17,7 @@ import io.github.noeppi_noeppi.mods.bongo.task.TaskType;
 import io.github.noeppi_noeppi.mods.bongo.task.TaskTypeAdvancement;
 import io.github.noeppi_noeppi.mods.bongo.task.TaskTypeBiome;
 import io.github.noeppi_noeppi.mods.bongo.task.TaskTypeEmpty;
+import io.github.noeppi_noeppi.mods.bongo.task.TaskTypeEnchantment;
 import io.github.noeppi_noeppi.mods.bongo.task.TaskTypeItem;
 import io.github.noeppi_noeppi.mods.bongo.util.TagWithCount;
 import java.lang.reflect.Field;
@@ -4180,7 +4181,7 @@ public final class HexEffects {
             for (ServerPlayer var22 : onlineTeamPlayers(var0, var2)) {
                removeMatchingItems(var22, var1x -> var7.contains(var1x.getItem()));
             }
-         } else if (var4.getType() == EnchantTaskType.INSTANCE && var5 instanceof Identifier var8) {
+         } else if (var4.getType() == TaskTypeEnchantment.INSTANCE && var5 instanceof Identifier var8) {
             Registry var21 = var0.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
             Enchantment var23 = (Enchantment)var21.getValue(var8);
             if (var23 != null) {

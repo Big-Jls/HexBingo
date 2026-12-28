@@ -9,6 +9,10 @@
 - 26.4 API migration: HUD layers (`HudLayer` / `RegisterHudLayersEvent` / `VanillaHudLayers`), `GuiPipeline.TEXTURED`, client menu-screen registration via `DependentDeferredRegister.createMenuScreens` (in a client-only class so the dedicated server never loads client registries), screens use `extractRenderState(GuiGraphicsExtractor)` with `GuiGraphicsExtractor#mouseX/mouseY`, `Slot.Section` for slots, `StructureStart#getPieces()`, `CommandEvent#getExecutionContext()` / `ParseBox.Result#commandString()`, command results via `CommandResultCallback` + `performPrefixedCommand`, permissions via `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`, `DyeColor` texture color table, `SoundEvents.GRAVEL.breakSound()`, `Math.min/max` instead of `Mth.clamp`, `EntityPortraitWidget.extractEntityInInventoryFollowsMouse`.
 - Verified on a dedicated 26.4.1 server with ReBongo 26.4, BingoLobby 26.4 and BingoWorld 26.4: 154 hex augments loaded, 43 enchantment tasks injected into `bongo:normal` and `bongo:hard`, all task sets and settings (including `bongo:mayhem`) create games with 25 tasks, `/bingo hex*` commands registered.
 
+### Follow-up (2026-12-28, no version bump)
+
+- **Enchantment task injection removed.** ReBongo 26.4 now provides the `bongo.enchantment` task type itself (`TaskTypeEnchantment`) and ships the 43 enchantment tasks (re-weighted, `bongo:hard` only) directly; `EnchantTaskType`, `HexTaskMerge`, `data/hexbingo/bingo_tasks_extra/*` and the `bingo.task.enchantment.name` translation were removed from HexBingo. The periodic enchantment task check now lives in ReBongo; `HexEffects#clearTaskItems` uses ReBongo's `TaskTypeEnchantment.INSTANCE` when a hex clears an enchantment task slot.
+
 ## 26.3-1.3.1 — 2026-12-18
 
 ### Changed

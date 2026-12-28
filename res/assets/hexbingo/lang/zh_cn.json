@@ -166,7 +166,6 @@
     "hexbingo.msg.friend_aura":  "和朋友一起困在这里：附近每有一位队友提供 +2% 移速和急迫 I。",
     "hexbingo.msg.common_wealth":  "共同富裕：所有人的物品已汇入公共池并重新分配。",
     "hexbingo.msg.chaos":  "质变混沌：获得「%s」和「%s」。",
-    "bingo.task.enchantment.name":  "附魔",
     "hexbingo.msg.voyage_start":  "星际航行开始：你被送到 Y=256，并获得平台与水桶。必须用水桶安全落地，否则会摔死！成功落地后随机解锁 1 个 Bingo 格子。",
     "hexbingo.msg.voyage_done":  "星际航行完成：安全落地，随机解锁 1 个 Bingo 格子。",
     "hexbingo.msg.voyage_fail":  "星际航行失败：你没有用水桶落地，摔死了！",
