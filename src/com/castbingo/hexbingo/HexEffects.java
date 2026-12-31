@@ -508,6 +508,8 @@ public final class HexEffects {
    // 目标封锁
    private static HexEffects.DenyState OBJECTIVE_DENY;
    private static final Map<UUID, Long> DENY_COOLDOWN = new HashMap<>();
+   // 被目标封锁退回后临时上锁的队伍 -> 格子：避免持续生效的药水效果反复触发“完成→退回”刷屏
+   private static final Map<DyeColor, Integer> DENY_LOCKED = new HashMap<>();
    // 透视
    private static final Map<UUID, Long> XRAY_UNTIL = new HashMap<>();
    private static final Map<UUID, Long> XRAY_COOLDOWN = new HashMap<>();
@@ -1398,7 +1400,26 @@ public final class HexEffects {
    private static void applyPermanentEffect(ServerPlayer var0, HexEffect var1) {
       Holder var2 = effect(var1.key);
       if (var2 != null) {
-         var0.addEffect(new MobEffectInstance(var2, -1, var1.amplifier, true, false, false));
+         MobEffectInstance var3 = var0.getEffect(var2);
+         // 已有同强度以上的永久效果时不重复 addEffect：NeoForge 每次 addEffect 都会触发 MobEffectEvent.Added，
+         // 会让 ReBongo 反复检查药水任务，遇到被封印/封锁的药水任务时形成“完成→退回”的死循环消息风暴
+         if (var3 == null || !var3.isInfiniteDuration() || var3.getAmplifier() < var1.amplifier) {
+            var0.addEffect(new MobEffectInstance(var2, -1, var1.amplifier, true, false, false));
+         }
+      }
+   }
+
+   /**
+    * 仅当目标没有该效果、强度更低或剩余时间不足时才补发。
+    * NeoForge 每次 addEffect 都会触发 MobEffectEvent.Added（即使效果已存在且只是刷新），
+    * 周期性地重复 addEffect 会让 ReBongo 反复检查药水任务，必须避免无意义的重复补发。
+    */
+   private static void addEffectIfNeeded(
+      LivingEntity var0, Holder<MobEffect> var1, int var2, int var3, int var4, boolean var5, boolean var6, boolean var7
+   ) {
+      MobEffectInstance var8 = var0.getEffect(var1);
+      if (var8 == null || var8.getAmplifier() < var3 || !var8.isInfiniteDuration() && var8.getDuration() < var4) {
+         var0.addEffect(new MobEffectInstance(var1, var2, var3, var5, var6, var7));
       }
    }
 
@@ -1927,8 +1948,8 @@ public final class HexEffects {
                      // 临门一脚：只差 1 格成线时全队获得急迫 II 与速度 I
                      case "near_line":
                         if (var5.tickCount / 20 % 2 == 0 && var8 != null && isNearLine(var8, var3.tasks().size())) {
-                           var5.addEffect(new MobEffectInstance(MobEffects.HASTE, 100, 1, false, false, true));
-                           var5.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, false, false, true));
+                           addEffectIfNeeded(var5, MobEffects.HASTE, 100, 1, 20, false, false, true);
+                           addEffectIfNeeded(var5, MobEffects.SPEED, 100, 0, 20, false, false, true);
                         }
                         break;
                   }
@@ -2047,7 +2068,7 @@ public final class HexEffects {
          if (var0.level() instanceof ServerLevel var8) {
             for (ServerPlayer var10 : var8.players()) {
                if (!(var10.distanceToSqr(var0) > var6) && (var10 == var0 || var1 != null && var1.hasPlayer(var10))) {
-                  var10.addEffect(new MobEffectInstance(var3, 80, var2.amplifier, true, false, false));
+                  addEffectIfNeeded(var10, var3, 80, var2.amplifier, 20, true, false, false);
                }
             }
          }
@@ -2062,13 +2083,13 @@ public final class HexEffects {
       if (var0.level() instanceof ServerLevel var7) {
          for (ServerPlayer var9 : var7.players()) {
             if (var9 != var0 && !(var9.distanceToSqr(var0) > var5) && (var1 == null || !var1.hasPlayer(var9))) {
-               var9.addEffect(new MobEffectInstance(MobEffects.GLOWING, var11, 0, false, false, false));
+               addEffectIfNeeded(var9, MobEffects.GLOWING, var11, 0, 20, false, false, false);
             }
          }
 
          for (Entity var13 : var7.getEntities(var0, var0.getBoundingBox().inflate(var3))) {
             if (var13 instanceof Monster var10 && var10.isAlive()) {
-               var10.addEffect(new MobEffectInstance(MobEffects.GLOWING, var11, 0, false, false, false));
+               addEffectIfNeeded(var10, MobEffects.GLOWING, var11, 0, 20, false, false, false);
             }
          }
       }
@@ -4151,21 +4172,49 @@ public final class HexEffects {
          return;
       }
 
-      if (var1.locked(var2)) {
-         ArrayList<Integer> var3 = new ArrayList<>();
+      unlockTeamSlot(var1, var2);
+   }
 
-         for (int var4 = 0; var4 < 25; var4++) {
-            if (var1.locked(var4)) {
-               var3.add(var4);
+   /** 把指定格子从队伍的锁定集合中移除，保留其它锁定格子。 */
+   private static void unlockTeamSlot(Team var0, int var1) {
+      if (var1 >= 0 && var0.locked(var1)) {
+         ArrayList<Integer> var2 = new ArrayList<>();
+
+         for (int var3 = 0; var3 < 25; var3++) {
+            if (var0.locked(var3)) {
+               var2.add(var3);
             }
          }
 
-         var1.resetLocked();
-         for (int var4 : var3) {
-            if (var4 != var2) {
-               var1.lock(var4);
+         var0.resetLocked();
+         for (int var3 : var2) {
+            if (var3 != var1) {
+               var0.lock(var3);
             }
          }
+      }
+   }
+
+   /**
+    * 被封印/目标封锁退回的格子对该队上锁：ReBongo 的 checkCompleted 会跳过已锁定格子，
+    * 从而打断“药水效果刷新 → 完成任务 → 被退回并全服广播 → 效果再次刷新 → …”的无限循环。
+    */
+   private static void lockBlockedSlot(Team var0, int var1) {
+      if (!var0.locked(var1)) {
+         var0.lock(var1);
+      }
+   }
+
+   private static void releaseDeniedLocks(Bingo var0) {
+      if (!DENY_LOCKED.isEmpty()) {
+         for (Map.Entry<DyeColor, Integer> var1 : DENY_LOCKED.entrySet()) {
+            Team var2 = var0.getTeam(var1.getKey());
+            if (var2 != null) {
+               unlockTeamSlot(var2, var1.getValue());
+            }
+         }
+
+         DENY_LOCKED.clear();
       }
    }
 
@@ -5713,7 +5762,9 @@ public final class HexEffects {
          }
 
          if (var1.amplifier > 0) {
-            var0.addEffect(new MobEffectInstance(MobEffects.SPEED, 10, var1.amplifier - 1, true, false, false));
+            // 奔跑时每 tick 都 addEffect 会每 tick 触发一次 MobEffectEvent.Added（药水任务被封印/封锁时会死循环刷屏），
+            // 仅在效果即将消失或强度不足时补发
+            addEffectIfNeeded(var0, MobEffects.SPEED, 10, var1.amplifier - 1, 8, true, false, false);
          }
       }
    }
@@ -12872,6 +12923,8 @@ public final class HexEffects {
                return;
             }
 
+            // 新的封锁覆盖旧封锁：先释放旧封锁给各队上的临时锁
+            releaseDeniedLocks(var3);
             OBJECTIVE_DENY = new HexEffects.DenyState(var1, System.currentTimeMillis() + 30000L);
             DENY_COOLDOWN.put(var0.getUUID(), System.currentTimeMillis() + skillCooldown(var0, 360000L));
             Component var4 = var3.task(var1).contentName(var2);
@@ -12892,6 +12945,7 @@ public final class HexEffects {
 
       long var1 = System.currentTimeMillis();
       if (var1 >= OBJECTIVE_DENY.until) {
+         releaseDeniedLocks(var0.getBingo());
          OBJECTIVE_DENY = null;
          return false;
       }
@@ -12914,6 +12968,11 @@ public final class HexEffects {
       MinecraftServer var6 = var0.getLevel().getServer();
       if (var10 != null && var6 != null) {
          uncompleteSlot(var6, var3, var10, var4);
+         // 封锁期间给触发过的队伍上锁，避免药水效果刷新反复触发“完成→退回”死循环；封锁到期/被新封锁替换时解锁
+         if (!var10.locked(var4)) {
+            var10.lock(var4);
+            DENY_LOCKED.put(var10.color, var4);
+         }
          Component var7 = Component.translatable("hexbingo.msg.deny_blocked", var0.getTask().contentName(var6)).withStyle(ChatFormatting.RED);
 
          for (ServerPlayer var9 : var6.getPlayerList().getPlayers()) {
@@ -13898,6 +13957,9 @@ public final class HexEffects {
       Team var4 = var1.getTeam(var0.getPlayer());
       if (var4 != null) {
          uncompleteSlot(var5, var1, var4, var2);
+         // 封印期间该格对本队上锁：否则持续生效的药水效果（每次刷新都会触发 MobEffectEvent.Added）
+         // 会每 tick/每秒重新完成任务并再次被退回，形成无限消息风暴把服务器卡死
+         lockBlockedSlot(var4, var2);
          Component var6 = Component.translatable("hexbingo.msg.seal_blocked", var0.getTask().contentName(var5)).withStyle(ChatFormatting.RED);
 
          for (ServerPlayer var8 : var5.getPlayerList().getPlayers()) {
@@ -14246,6 +14308,20 @@ public final class HexEffects {
                OBJECTIVE_DENY = new HexEffects.DenyState(var25[OBJECTIVE_DENY.taskIndex()], OBJECTIVE_DENY.until());
             }
 
+            if (!DENY_LOCKED.isEmpty()) {
+               Map<DyeColor, Integer> var32 = new HashMap<>();
+
+               for (Map.Entry<DyeColor, Integer> var33 : DENY_LOCKED.entrySet()) {
+                  int var34 = var33.getValue();
+                  if (var34 >= 0 && var34 < var3) {
+                     var32.put(var33.getKey(), var25[var34]);
+                  }
+               }
+
+               DENY_LOCKED.clear();
+               DENY_LOCKED.putAll(var32);
+            }
+
             sendSealSync(var1);
             sendAllMineLockSync(var1);
             var2.markDirty(true);
@@ -14299,6 +14375,7 @@ public final class HexEffects {
       MIND_CONTROL.clear();
       MIND_COOLDOWN.clear();
       OBJECTIVE_DENY = null;
+      DENY_LOCKED.clear();
       DENY_COOLDOWN.clear();
       XRAY_UNTIL.clear();
       XRAY_COOLDOWN.clear();

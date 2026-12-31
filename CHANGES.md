@@ -1,5 +1,14 @@
 # Changelog
 
+## 26.4-1.0.1 — 2027-01-01
+
+### Fixed
+
+- **Server freeze / chat flood when a sealed (or objective-denied) potion-effect Bingo task is refreshed.** NeoForge fires `MobEffectEvent.Added` on every `LivingEntity#addEffect` call, even when the effect is already active and only its duration is refreshed. ReBongo's `potionAdd` listener then calls `Bingo#checkCompleted(TaskTypeEffect, ...)`, HexBingo's seal/deny handler uncompletes the task again and broadcasts a chat message, and the next refresh repeats the whole cycle forever.
+  - **Homeguard (`homeguard`)**: running re-applied Speed every tick (`addEffect` each tick while moving), producing ~20 completion/uncompletion broadcasts per second per moving player; with a sealed/denied Speed task this flooded every client with chat packets, froze the host and made re-login hang (reported as "player dropped a bound item into lava and the game crashed"; crash report shows `STATUS_APPLICATION_HANG` and ~15k `Failed to deliver packet` warnings).
+  - `applyPermanentEffect`, `aura`, `glow_enemies`/`enemy_scout` and `near_line` no longer call `addEffect` when the target already has the effect with at least the same amplifier and enough remaining duration (new `addEffectIfNeeded` helper).
+  - `handleSeal` now locks the reverted slot for that team while it is sealed, and `handleObjectiveDeny` locks it until the deny expires (new `lockBlockedSlot` / `releaseDeniedLocks` / `unlockTeamSlot` helpers; deny locks are released on expiry, replacement, card shuffle remap and game reset), so `Bingo#checkCompleted` skips blocked slots and cannot re-trigger the completion → revert → broadcast loop.
+
 ## 26.4-1.0.0 — 2026-12-27
 
 ### Port

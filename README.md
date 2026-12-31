@@ -48,7 +48,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.4.1.3-beta+（Minecraft 26.4.1）；26.4 起不再需要 LibX。
 2. 安装 ReBongo（`ReBongo-26.4-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.4-1.0.0.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.4-1.0.1.jar` 放入客户端与服务端的 `mods`。
 
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
@@ -295,6 +295,13 @@ ReBongo：https://github.com/Big-Jls/rebongo
 感谢以下小伙伴对本模组的测试支持（排名不分先后）：summerH8、FoxTwoSour、Crawling_Fish、HikaQ 等。
 
 ## 更新日志
+
+### 26.4-1.0.1 修复
+
+- **修复封印/目标封锁的药水任务被持续刷新时服务器卡死、全服聊天刷屏**：奔跑类海克斯「家园卫士」（`homeguard`）在移动时每 tick 都调用 `addEffect` 补发速度，NeoForge 每次 `addEffect` 都会触发 `MobEffectEvent.Added`，ReBongo 随即检查药水任务；若速度任务被封印/封锁，会每 tick 完成一次再被退回并全服广播，最终导致主机卡死（`STATUS_APPLICATION_HANG`）、玩家掉线后重连卡住。
+  - 「家园卫士」改为仅在速度效果即将消失或强度不足时补发；常驻药水效果、光环、敌方高亮、临门一脚同样不再重复补发已有且足够强的效果。
+  - 被封印/目标封锁退回的格子会临时上锁（`checkCompleted` 跳过已锁定格子），彻底打断“完成 → 退回 → 全服广播”的无限循环。
+- 完整中英文条目见 [CHANGES.md](CHANGES.md)。
 
 ### 26.4-1.0.0 移植
 
