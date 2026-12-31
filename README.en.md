@@ -50,7 +50,7 @@ ReBongo: https://github.com/Big-Jls/rebongo
 
 1. Install NeoForge 26.4.1.3-beta+ (Minecraft 26.4.1); LibX is no longer required since 26.4.
 2. Install ReBongo (`ReBongo-26.4-1.0.0-port.1.jar`, `modId` is `bongo`).
-3. Put `HexBingo-26.4-1.0.1.jar` into the client and server `mods` folders.
+3. Put `HexBingo-26.4-1.0.2.jar` into the client and server `mods` folders.
 4. Start a Hex Bingo match: `/bingo create bongo:<difficulty> bongo:mayhem`.
 5. Pick hexes when prompted.
 

@@ -1,13 +1,20 @@
 # Changelog
 
+## 26.4-1.0.2 — 2027-01-01
+
+### Fixed
+
+- **Server main-thread infinite loop / world freeze when a bound item is dropped with Ctrl+Q in the inventory screen (root cause of the 2027-01-01 crash report).** In vanilla `AbstractContainerMenu#doClick`, the `ContainerInput.THROW` branch with `button == 1` (Ctrl+Q) loops `slot.safeTake(...)` → `player.drop(...)` until the passed `ItemStack` becomes empty or the slot no longer holds the same item. `HexEffects#onItemToss` cancels the toss of a bound item and returns it to the inventory (usually back into the same slot), while the original `ItemStack` object held by the tossed `ItemEntity` (the same object the vanilla loop checks) stayed non-empty, so the loop never terminated: the server thread hung inside `handleContainerClick` (world froze, no ticks, login stuck) and every iteration sent the `绑定物品不能丢弃！` action-bar message (`ClientboundSystemChatPacket`), which after the player's connection timed out produced the 15,237 `Failed to deliver packet, sending fallback clientbound/minecraft:system_chat` warnings (`Connection reset by peer`).
+  - `HexEffects#onItemToss` now clears the original stack right after copying it (`entity.getItem().setCount(0)`), so the vanilla Ctrl+Q loop exits after one iteration; normal Q-drop behavior is unchanged (the bound item is still returned to the inventory with the action-bar notice).
+
 ## 26.4-1.0.1 — 2027-01-01
 
 ### Fixed
 
-- **Server freeze / chat flood when a sealed (or objective-denied) potion-effect Bingo task is refreshed.** NeoForge fires `MobEffectEvent.Added` on every `LivingEntity#addEffect` call, even when the effect is already active and only its duration is refreshed. ReBongo's `potionAdd` listener then calls `Bingo#checkCompleted(TaskTypeEffect, ...)`, HexBingo's seal/deny handler uncompletes the task again and broadcasts a chat message, and the next refresh repeats the whole cycle forever.
-  - **Homeguard (`homeguard`)**: running re-applied Speed every tick (`addEffect` each tick while moving), producing ~20 completion/uncompletion broadcasts per second per moving player; with a sealed/denied Speed task this flooded every client with chat packets, froze the host and made re-login hang (reported as "player dropped a bound item into lava and the game crashed"; crash report shows `STATUS_APPLICATION_HANG` and ~15k `Failed to deliver packet` warnings).
-  - `applyPermanentEffect`, `aura`, `glow_enemies`/`enemy_scout` and `near_line` no longer call `addEffect` when the target already has the effect with at least the same amplifier and enough remaining duration (new `addEffectIfNeeded` helper).
+- **Hardening against a completion → revert → broadcast loop when a potion-effect Bingo task is sealed or objective-denied (latent bug; the 2027-01-01 crash report's root cause is NOT confirmed to be this loop).** NeoForge fires `MobEffectEvent.Added` on every `LivingEntity#addEffect` call, even when the effect is already active and only its duration is refreshed. ReBongo's `potionAdd` listener then calls `Bingo#checkCompleted(TaskTypeEffect, ...)`, HexBingo's seal/deny handler uncompletes the task again and broadcasts a chat message, and the next refresh repeats the whole cycle forever.
+  - **Homeguard (`homeguard`)**: running re-applied Speed every tick (`addEffect` each tick while moving). It now only re-applies when the effect is about to expire or its amplifier is too low (new `addEffectIfNeeded` helper); `applyPermanentEffect`, `aura`, `glow_enemies`/`enemy_scout` and `near_line` likewise no longer call `addEffect` when the target already has the effect with at least the same amplifier and enough remaining duration.
   - `handleSeal` now locks the reverted slot for that team while it is sealed, and `handleObjectiveDeny` locks it until the deny expires (new `lockBlockedSlot` / `releaseDeniedLocks` / `unlockTeamSlot` helpers; deny locks are released on expiry, replacement, card shuffle remap and game reset), so `Bingo#checkCompleted` skips blocked slots and cannot re-trigger the completion → revert → broadcast loop.
+  - **Attribution note:** the crash report `错误报告-2027-1-1_1.40.05.zip` (`STATUS_APPLICATION_HANG` + 15,237 `Failed to deliver packet ... system_chat` warnings) does **not** prove this loop caused it. The visible log contains no homeguard / seal / deny messages; the only visible picks are 紫队 (Big_Jls: 致敬爱情, 钓鱼佬, 行窃预兆, 掀桌子！; summerH8: 自动熔炼, 星际航行, CV工程师, ok回力镖); the other team's (FoxTwoSour, Crawling_Fish) picks are not visible because `hexbingo.msg.team_selected` is only sent to teammates. The real root cause is still under investigation; these changes are kept as defensive hardening only.
 
 ## 26.4-1.0.0 — 2026-12-27
 

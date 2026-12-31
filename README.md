@@ -48,7 +48,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.4.1.3-beta+（Minecraft 26.4.1）；26.4 起不再需要 LibX。
 2. 安装 ReBongo（`ReBongo-26.4-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.4-1.0.1.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.4-1.0.2.jar` 放入客户端与服务端的 `mods`。
 
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
@@ -296,11 +296,18 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 ## 更新日志
 
+### 26.4-1.0.2 修复
+
+- **修复背包界面按 Ctrl+Q 整组丢弃绑定物品导致服务端主线程死循环、世界卡死（2027-01-01 崩溃报告的根因）**：原版 `AbstractContainerMenu#doClick` 的 THROW 分支在 `button == 1`（Ctrl+Q）时会循环执行“`slot.safeTake` → `player.drop`”，直到传入的 `stack` 变空或槽位不再是同种物品。绑定物品被 `HexEffects#onItemToss` 取消掉落后会放回背包（常常回到原槽位），而实体持有的原 `stack` 对象仍非空，循环条件永远成立 → 服务端线程卡死、世界暂停；循环每轮还会发送 `绑定物品不能丢弃！` 动作栏消息，玩家掉线后变成 `Failed to deliver packet … system_chat` 刷屏（本次报告 15,237 条）。
+  - `HexEffects#onItemToss` 在复制物品后立即把实体持有的原 `stack` 清空（`setCount(0)`），原版循环随即退出；普通 Q 丢弃行为不变（绑定物品仍会被放回背包并提示）。
+- 完整中英文条目见 [CHANGES.md](CHANGES.md)。
+
 ### 26.4-1.0.1 修复
 
-- **修复封印/目标封锁的药水任务被持续刷新时服务器卡死、全服聊天刷屏**：奔跑类海克斯「家园卫士」（`homeguard`）在移动时每 tick 都调用 `addEffect` 补发速度，NeoForge 每次 `addEffect` 都会触发 `MobEffectEvent.Added`，ReBongo 随即检查药水任务；若速度任务被封印/封锁，会每 tick 完成一次再被退回并全服广播，最终导致主机卡死（`STATUS_APPLICATION_HANG`）、玩家掉线后重连卡住。
-  - 「家园卫士」改为仅在速度效果即将消失或强度不足时补发；常驻药水效果、光环、敌方高亮、临门一脚同样不再重复补发已有且足够强的效果。
-  - 被封印/目标封锁退回的格子会临时上锁（`checkCompleted` 跳过已锁定格子），彻底打断“完成 → 退回 → 全服广播”的无限循环。
+- **加固“被封印/目标封锁的药水任务被持续刷新 → 完成 → 退回 → 全服广播”循环（代码隐患；2027-01-01 崩溃报告的根因尚未证实由它引起）**：NeoForge 每次 `addEffect` 都会触发 `MobEffectEvent.Added`（即使效果已存在只是刷新时长），ReBongo 随即检查药水任务；若该任务被封印/封锁，会被反复完成、退回并全服广播。
+  - 「家园卫士」（`homeguard`）改为仅在速度效果即将消失或强度不足时补发；常驻药水效果、光环、敌方高亮、临门一脚同样不再重复补发已有且足够强的效果。
+  - 被封印/目标封锁退回的格子会临时上锁（`checkCompleted` 跳过已锁定格子），打断循环。
+  - 归因说明：`错误报告-2027-1-1_1.40.05.zip` 的可见日志中没有家园卫士/封印/封锁消息，只显示紫队的选择（Big_Jls：致敬爱情、钓鱼佬、行窃预兆、掀桌子！；summerH8：自动熔炼、星际航行、CV工程师、ok回力镖）；浅蓝队（FoxTwoSour、Crawling_Fish）的选择公告只发给队友、日志不可见。本次崩溃的真正根因仍在排查，以上改动仅作为防御性修复保留。
 - 完整中英文条目见 [CHANGES.md](CHANGES.md)。
 
 ### 26.4-1.0.0 移植
