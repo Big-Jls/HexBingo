@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "26.4-1.0.2",
+    [string]$Version = "26.4.1-1.0.2",
     [string]$MinecraftDir = "D:\minecraft\.minecraft",
     [string]$NeoForgeVersion = "26.4.1",
     [string]$NeoForgeFullVersion = "26.4.1.3-beta",
@@ -18,8 +18,8 @@ if (-not $Jdk) {
 $javac = Join-Path $Jdk "bin\javac.exe"
 $jarTool = Join-Path $Jdk "bin\jar.exe"
 
-# 26.4 起 ReBongo 不再依赖 LibX，本模组也不再需要 LibX。
-if (-not $BongoJar) { throw "Pass -BongoJar <path to ReBongo-26.4-1.0.0-port.1.jar>." }
+# 26.4.1 起 ReBongo 不再依赖 LibX，本模组也不再需要 LibX。
+if (-not $BongoJar) { throw "Pass -BongoJar <path to ReBongo-26.4.1-1.0.0-port.1.jar>." }
 if (-not (Test-Path $BongoJar)) { throw "Missing: $BongoJar" }
 
 $gameJar = Join-Path $MinecraftDir "versions\$NeoForgeVersion\$NeoForgeVersion.jar"
@@ -32,7 +32,7 @@ if (Test-Path $patched) { $cp.Add($patched) }
 $cp.Add($gameJar)
 $universal = Join-Path $MinecraftDir "libraries\net\neoforged\neoforge\$NeoForgeFullVersion\neoforge-$NeoForgeFullVersion-universal.jar"
 if (Test-Path $universal) { $cp.Add($universal) }
-# 26.4 uses FancyModLoader 13; the libraries tree also keeps old FML 10-12 and old MC 26.x jars.
+# 26.4.1 uses FancyModLoader 13; the libraries tree also keeps old FML 10-12 and old MC 26.x jars.
 Get-ChildItem (Join-Path $MinecraftDir "libraries") -Recurse -Filter *.jar -ErrorAction SilentlyContinue |
     ForEach-Object {
         if (($_.FullName -ne $gameJar) -and ($_.FullName -ne $patched) -and ($_.FullName -ne $universal) -and ($_.FullName -notmatch '\\26\.[0-9]+([\.\\-])') -and ($_.FullName -notmatch '\\1\.(20|21)[\.\-]') -and ($_.FullName -notmatch '\\net\\minecraftforge\\') -and ($_.FullName -notmatch '\\net\\minecraft\\(client|server)\\') -and ($_.FullName -notmatch '\\net\\neoforged\\neoforge\\') -and ($_.FullName -notmatch '\\fancymodloader\\loader\\1[0-2]\.') -and ($_.FullName -notmatch '\\minecraft-server-patched\\') -and ($_.FullName -notmatch '\\minecraft-client-patched\\')) {

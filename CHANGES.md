@@ -1,13 +1,13 @@
 # Changelog
 
-## 26.4-1.0.2 — 2027-01-01
+## 26.4.1-1.0.2 — 2027-01-01
 
 ### Fixed
 
 - **Server main-thread infinite loop / world freeze when a bound item is dropped with Ctrl+Q in the inventory screen (root cause of the 2027-01-01 crash report).** In vanilla `AbstractContainerMenu#doClick`, the `ContainerInput.THROW` branch with `button == 1` (Ctrl+Q) loops `slot.safeTake(...)` → `player.drop(...)` until the passed `ItemStack` becomes empty or the slot no longer holds the same item. `HexEffects#onItemToss` cancels the toss of a bound item and returns it to the inventory (usually back into the same slot), while the original `ItemStack` object held by the tossed `ItemEntity` (the same object the vanilla loop checks) stayed non-empty, so the loop never terminated: the server thread hung inside `handleContainerClick` (world froze, no ticks, login stuck) and every iteration sent the `绑定物品不能丢弃！` action-bar message (`ClientboundSystemChatPacket`), which after the player's connection timed out produced the 15,237 `Failed to deliver packet, sending fallback clientbound/minecraft:system_chat` warnings (`Connection reset by peer`).
   - `HexEffects#onItemToss` now clears the original stack right after copying it (`entity.getItem().setCount(0)`), so the vanilla Ctrl+Q loop exits after one iteration; normal Q-drop behavior is unchanged (the bound item is still returned to the inventory with the action-bar notice).
 
-## 26.4-1.0.1 — 2027-01-01
+## 26.4.1-1.0.1 — 2027-01-01
 
 ### Fixed
 
@@ -16,18 +16,18 @@
   - `handleSeal` now locks the reverted slot for that team while it is sealed, and `handleObjectiveDeny` locks it until the deny expires (new `lockBlockedSlot` / `releaseDeniedLocks` / `unlockTeamSlot` helpers; deny locks are released on expiry, replacement, card shuffle remap and game reset), so `Bingo#checkCompleted` skips blocked slots and cannot re-trigger the completion → revert → broadcast loop.
   - **Attribution note:** the crash report `错误报告-2027-1-1_1.40.05.zip` (`STATUS_APPLICATION_HANG` + 15,237 `Failed to deliver packet ... system_chat` warnings) does **not** prove this loop caused it. The visible log contains no homeguard / seal / deny messages; the only visible picks are 紫队 (Big_Jls: 致敬爱情, 钓鱼佬, 行窃预兆, 掀桌子！; summerH8: 自动熔炼, 星际航行, CV工程师, ok回力镖); the other team's (FoxTwoSour, Crawling_Fish) picks are not visible because `hexbingo.msg.team_selected` is only sent to teammates. The real root cause is still under investigation; these changes are kept as defensive hardening only.
 
-## 26.4-1.0.0 — 2026-12-27
+## 26.4.1-1.0.0 — 2026-12-27
 
 ### Port
 
 - Upgraded to **Minecraft 26.4.1 / NeoForge 26.4.1.3-beta** (FancyModLoader 13, JDK 25).
-- **LibX dependency removed** (ReBongo 26.4 dropped LibX; HexBingo has no direct LibX usage).
-- 26.4 API migration: HUD layers (`HudLayer` / `RegisterHudLayersEvent` / `VanillaHudLayers`), `GuiPipeline.TEXTURED`, client menu-screen registration via `DependentDeferredRegister.createMenuScreens` (in a client-only class so the dedicated server never loads client registries), screens use `extractRenderState(GuiGraphicsExtractor)` with `GuiGraphicsExtractor#mouseX/mouseY`, `Slot.Section` for slots, `StructureStart#getPieces()`, `CommandEvent#getExecutionContext()` / `ParseBox.Result#commandString()`, command results via `CommandResultCallback` + `performPrefixedCommand`, permissions via `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`, `DyeColor` texture color table, `SoundEvents.GRAVEL.breakSound()`, `Math.min/max` instead of `Mth.clamp`, `EntityPortraitWidget.extractEntityInInventoryFollowsMouse`.
-- Verified on a dedicated 26.4.1 server with ReBongo 26.4, BingoLobby 26.4 and BingoWorld 26.4: 154 hex augments loaded, 43 enchantment tasks injected into `bongo:normal` and `bongo:hard`, all task sets and settings (including `bongo:mayhem`) create games with 25 tasks, `/bingo hex*` commands registered.
+- **LibX dependency removed** (ReBongo 26.4.1 dropped LibX; HexBingo has no direct LibX usage).
+- 26.4.1 API migration: HUD layers (`HudLayer` / `RegisterHudLayersEvent` / `VanillaHudLayers`), `GuiPipeline.TEXTURED`, client menu-screen registration via `DependentDeferredRegister.createMenuScreens` (in a client-only class so the dedicated server never loads client registries), screens use `extractRenderState(GuiGraphicsExtractor)` with `GuiGraphicsExtractor#mouseX/mouseY`, `Slot.Section` for slots, `StructureStart#getPieces()`, `CommandEvent#getExecutionContext()` / `ParseBox.Result#commandString()`, command results via `CommandResultCallback` + `performPrefixedCommand`, permissions via `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`, `DyeColor` texture color table, `SoundEvents.GRAVEL.breakSound()`, `Math.min/max` instead of `Mth.clamp`, `EntityPortraitWidget.extractEntityInInventoryFollowsMouse`.
+- Verified on a dedicated 26.4.1 server with ReBongo 26.4.1, BingoLobby 26.4.1 and BingoWorld 26.4.1: 154 hex augments loaded, 43 enchantment tasks injected into `bongo:normal` and `bongo:hard`, all task sets and settings (including `bongo:mayhem`) create games with 25 tasks, `/bingo hex*` commands registered.
 
 ### Follow-up (2026-12-28, no version bump)
 
-- **Enchantment task injection removed.** ReBongo 26.4 now provides the `bongo.enchantment` task type itself (`TaskTypeEnchantment`) and ships the 43 enchantment tasks (re-weighted, `bongo:hard` only) directly; `EnchantTaskType`, `HexTaskMerge`, `data/hexbingo/bingo_tasks_extra/*` and the `bingo.task.enchantment.name` translation were removed from HexBingo. The periodic enchantment task check now lives in ReBongo; `HexEffects#clearTaskItems` uses ReBongo's `TaskTypeEnchantment.INSTANCE` when a hex clears an enchantment task slot.
+- **Enchantment task injection removed.** ReBongo 26.4.1 now provides the `bongo.enchantment` task type itself (`TaskTypeEnchantment`) and ships the 43 enchantment tasks (re-weighted, `bongo:hard` only) directly; `EnchantTaskType`, `HexTaskMerge`, `data/hexbingo/bingo_tasks_extra/*` and the `bingo.task.enchantment.name` translation were removed from HexBingo. The periodic enchantment task check now lives in ReBongo; `HexEffects#clearTaskItems` uses ReBongo's `TaskTypeEnchantment.INSTANCE` when a hex clears an enchantment task slot.
 - **All In (`all_in`)**: removed the bound gold nugget reminder item that was handed to players. `giveAllInItem` (which gave the named `GOLD_NUGGET` "梭哈"), the periodic "re-give if missing" check and the `"梭哈"` entry in `BOUND_ITEM_NAMES` are gone; the hex is triggered purely by the I key (`castAllIn` only checks `hasHex("all_in")`), and players still receive the one-time chat hint (`hexbingo.msg.all_in_item`) when the hex is granted.
 
 ## 26.3-1.3.1 — 2026-12-18
