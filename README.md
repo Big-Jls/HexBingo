@@ -47,9 +47,9 @@ ReBongo：https://github.com/Big-Jls/rebongo
 
 1. 安装 NeoForge 26.3.0.118+ 与官方 LibX 26.3-9.0.0。
 2. 安装 ReBongo（`ReBongo-26.3-1.0.0-port.1.jar`，`modId` 为 `bongo`）。
-3. 把 `HexBingo-26.3-1.3.1.jar` 放入客户端与服务端的 `mods`。
+3. 把 `HexBingo-26.3-1.3.2.jar` 放入客户端与服务端的 `mods`。
 
-> 最新 Beta 下载：<https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.0>（26.3 仍为 Beta，未合并到 `main`）
+> 最新 Beta 下载：<https://github.com/Big-Jls/HexBingo/releases/tag/26.3-1.3.2>（26.3 仍为 Beta，未合并到 `main`）
 4. 开一局 海克斯Bingo：/bingo create bongo:<难度> bongo:mayhem
 5. 按提示选择海克斯。
 
@@ -261,7 +261,7 @@ ReBongo：https://github.com/Big-Jls/rebongo
 需要 JDK 25、NeoForge 26.3.0.118 安装、官方 LibX 与已构建的 ReBongo jar：
 
 ```powershell
-.\build.ps1 -Version 26.3-1.3.1 `
+.\build.ps1 -Version 26.3-1.3.2 `
   -MinecraftDir "D:\minecraft\.minecraft" `
   -NeoForgeVersion "26.3" -NeoForgeFullVersion "26.3.0.118" `
   -LibXJar "D:\trae\jars\LibX-26.3-9.0.0.jar" `
@@ -296,6 +296,11 @@ ReBongo：https://github.com/Big-Jls/rebongo
 感谢以下小伙伴对本模组的测试支持（排名不分先后）：summerH8、FoxTwoSour、Crawling_Fish、HikaQ 等。
 
 ## 更新日志
+
+### 26.3-1.3.2 修复
+
+- **修复背包界面按 Ctrl+Q 整组丢弃绑定物品时服务端主线程死循环、世界卡死**：原版 `AbstractContainerMenu#doClick` 的 THROW 分支（button=1）会循环 `slot.safeTake → player.drop(stack, true, PREDICTED)`，直到传入的 stack 变空或槽位不再是同种物品；绑定物品被 `HexEffects#onItemToss` 取消掉落后放回背包（常回到原槽位），而实体持有的原 stack 仍非空，循环永不结束。现 `onItemToss` 复制物品后立即清空实体持有的原 stack（`getEntity().getItem().setCount(0)`），原版循环随即退出；普通 Q 丢弃行为不变。
+- 完整中英文条目见 [CHANGES.md](CHANGES.md)。
 
 ### 26.3-1.3.1 修复
 

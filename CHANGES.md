@@ -1,5 +1,19 @@
 ﻿# Changelog
 
+## 26.3-1.3.2 — 2027-01-01
+
+### Fixed
+
+- **Server main-thread infinite loop on Ctrl+Q of a bound item in the inventory
+  screen (world freeze):** vanilla `AbstractContainerMenu#doClick` (THROW,
+  button 1) loops `slot.safeTake -> player.drop(stack, true, PREDICTED)` until
+  the stack is empty or the slot no longer holds the same item.
+  `HexEffects#onItemToss` cancelled the toss and put the item back (often into
+  the same slot) while the `ItemEntity` still held the non-empty stack object,
+  so the loop never ended. `onItemToss` now copies the item and immediately
+  clears the entity's original stack (`getEntity().getItem().setCount(0)`),
+  letting the vanilla loop exit; normal Q behaviour is unchanged.
+
 ## 26.3-1.3.1 — 2026-12-18
 
 ### Changed
