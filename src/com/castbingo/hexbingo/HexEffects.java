@@ -7058,6 +7058,10 @@ public final class HexEffects {
    public static void onItemToss(ItemTossEvent var0) {
       if (var0.getPlayer() instanceof ServerPlayer var1 && isBoundItem(var0.getEntity().getItem())) {
          ItemStack var2 = var0.getEntity().getItem().copy();
+         // 背包界面按 Ctrl+Q 整组丢弃时，原版 AbstractContainerMenu#doClick 会循环“safeTake → drop”，
+         // 直到传入的 stack 变空或槽位不再是同种物品；若取消掉落后物品被放回原槽位而原 stack 仍非空，
+         // 循环永不结束（服务端主线程死循环、世界卡死）。实体持有的就是原版循环里的那个 stack，先清空它让循环退出
+         var0.getEntity().getItem().setCount(0);
          var1.getInventory().add(var2);
          if (!var2.isEmpty()) {
             // 背包放不下：用绑定物品替换第一个非绑定槽位，被替换的物品直接丢到脚下
